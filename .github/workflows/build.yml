@@ -33,7 +33,7 @@ jobs:
         run: |
           ETV="$(curl -fsSL https://exiftool.org/ver.txt | tr -d '[:space:]')"
           curl -fsSL "https://sourceforge.net/projects/exiftool/files/exiftool-${ETV}_64.zip/download" -o et.zip
-          unzip -q et.zip -d et
+          python -m zipfile -e et.zip et
           D="$(ls -d et/*/ | head -1)"
           mkdir -p vendor
           cp "${D}exiftool(-k).exe" vendor/exiftool.exe
