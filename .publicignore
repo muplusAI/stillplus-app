@@ -1,0 +1,17 @@
+# 공개 저장소(muplusAI/stillplus-app)에 올리지 않는 것 — 유료(Pro) 코드와 내부 파일
+# (tar --exclude-from 형식: 한 줄에 하나, 프로젝트 폴더 기준)
+./seoulstill/pro
+./tests/pro
+./_archive_qt
+./_to_delete
+./build
+./dist
+./.venv
+./vendor/exiftool.exe
+./vendor/exiftool_files
+./vendor/exiftool
+./assets/naver_app.json
+./assets/cloud_app.json
+*.spec
+*.log
+__pycache__

@@ -1,0 +1,9 @@
+{
+  "google": {
+    "client_id": "000000000000-xxxxxxxxxxxxxxxx.apps.googleusercontent.com",
+    "client_secret": "GOCSPX-xxxxxxxxxxxxxxxx"
+  },
+  "dropbox": {
+    "app_key": "xxxxxxxxxxxxxxx"
+  }
+}

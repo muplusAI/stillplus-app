@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+build/
+dist/
+vendor/exiftool*
+vendor/*.exe
+*.spec
+assets/naver_app.json
+assets/cloud_app.json
+
+seoulstill-web.log
+stillplus*.log

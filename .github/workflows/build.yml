@@ -1,0 +1,109 @@
+# Still+ 빌드 — Windows(x64) 와 Mac(Apple Silicon) 을 GitHub 서버에서 함께 만든다.
+# 실행: GitHub 저장소 → Actions → '빌드 (Windows · Mac)' → Run workflow  (또는 v0.4.1 처럼 v 로 시작하는 태그를 올리면 자동)
+# 결과: 실행 기록 아래 Artifacts — StillPlus-win (zip) · StillPlus-mac (dmg)
+#       → tools/make_update_json.py 로 update.json → stillplus-releases 에 릴리스 (README '새 버전 내기')
+name: 빌드 (Windows · Mac)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      CI: "1"                 # build.bat: pause · 탐색기 열기 건너뛰고, 자가 점검 실패면 빌드 실패
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 테스트 (Windows)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+          python -m pytest -q -p no:cacheprovider tests
+
+      - name: ExifTool 받기 (Windows 판, SourceForge)
+        shell: bash
+        run: |
+          ETV="$(curl -fsSL https://exiftool.org/ver.txt | tr -d '[:space:]')"
+          curl -fsSL "https://sourceforge.net/projects/exiftool/files/exiftool-${ETV}_64.zip/download" -o et.zip
+          unzip -q et.zip -d et
+          D="$(ls -d et/*/ | head -1)"
+          mkdir -p vendor
+          cp "${D}exiftool(-k).exe" vendor/exiftool.exe
+          cp -R "${D}exiftool_files" vendor/exiftool_files
+          echo "[ExifTool] ${ETV}"
+
+      - name: 앱 만들기
+        shell: cmd
+        run: build.bat
+
+      - name: 인터넷에서 받은 것처럼 표시한 뒤 다시 점검 (Zone.Identifier)
+        shell: pwsh
+        run: |
+          # 사용자가 zip 을 내려받아 풀면 파일마다 '인터넷에서 받음' 표시가 붙는다 — 그 상태에서도 뜨는지 확인
+          Get-ChildItem dist\StillPlus -Recurse -File | ForEach-Object {
+            Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          }
+          $p = Start-Process -FilePath dist\StillPlus\StillPlus.exe -ArgumentList '--selftest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "자가 점검 실패 (인터넷 표시 상태): $($p.ExitCode)" }
+          Write-Host "[점검] 인터넷 표시 상태에서도 통과"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StillPlus-win
+          path: dist/StillPlus-*-win-x64.zip
+          if-no-files-found: error
+
+      - name: 실패하면 빌드 기록 남기기
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-win
+          path: |
+            build/StillPlus/warn-StillPlus.txt
+            dist/StillPlus/*.log
+          if-no-files-found: ignore
+
+  mac:
+    runs-on: macos-latest      # Apple Silicon (최신 macOS 이미지 — 특정 버전은 GitHub 이 없애면 실행이 안 됨)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 테스트 (Mac)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pytest
+          python -m pytest -q -p no:cacheprovider tests
+
+      - name: 앱 만들기
+        env:
+          PYTHON: python
+        run: ./build_mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StillPlus-mac
+          path: dist/StillPlus-*-mac-arm64.dmg
+          if-no-files-found: error
+
+      - name: 실패하면 빌드 기록 남기기
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-mac
+          path: |
+            build/StillPlus/warn-StillPlus.txt
+            ~/Library/Logs/StillPlus/*.log
+          if-no-files-found: ignore

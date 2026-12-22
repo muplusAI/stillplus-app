@@ -1,0 +1,22 @@
+ExifTool 고지 / Notice
+=====================
+
+이 앱은 Phil Harvey 가 만든 ExifTool (https://exiftool.org) 을 수정하지 않은 그대로
+별도 프로그램으로 함께 배포하며, EXIF 를 읽고 쓸 때 실행합니다.
+
+This application ships ExifTool by Phil Harvey (https://exiftool.org), unmodified,
+as a separate program that it runs to read and write metadata.
+
+ExifTool 라이선스 / License:
+  "This is free software; you can redistribute it and/or modify it under the same
+   terms as Perl itself."
+  즉 Perl 과 같은 조건(Artistic License 또는 GNU GPL) 중 하나를 선택해 따를 수 있으며,
+  이 앱은 Artistic License 를 따릅니다. 전문: Artistic-1.0-Perl.txt
+  i.e. the Artistic License or the GNU General Public License; this distribution
+  follows the Artistic License (see Artistic-1.0-Perl.txt).
+
+Windows 용 ExifTool 에는 Perl 실행 환경(Strawberry Perl 기반)이 함께 들어 있으며,
+Perl 역시 같은 조건(Artistic License 또는 GNU GPL)으로 배포됩니다.
+The Windows build of ExifTool bundles a Perl runtime, distributed under the same terms.
+
+소스 / Source: https://exiftool.org  ·  https://github.com/exiftool/exiftool

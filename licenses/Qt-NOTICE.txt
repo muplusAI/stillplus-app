@@ -1,0 +1,32 @@
+Qt for Python (PySide6, shiboken6) 및 Qt 라이브러리 고지 / Notice
+=================================================================
+
+이 앱은 The Qt Company Ltd. 의 Qt 라이브러리와 Qt for Python(PySide6, shiboken6)을
+GNU Lesser General Public License v3 (LGPL-3.0) 조건에 따라 사용합니다.
+라이선스 전문은 같은 폴더의 LGPL-3.0.txt 와 GPL-3.0.txt 에 있습니다.
+
+This application uses the Qt libraries and Qt for Python (PySide6, shiboken6)
+by The Qt Company Ltd. under the terms of the GNU Lesser General Public License
+version 3 (LGPL-3.0). See LGPL-3.0.txt and GPL-3.0.txt in this folder.
+
+1. 수정 여부 / Modifications
+   Qt 와 PySide6 는 수정하지 않은 공식 배포본을 그대로 사용합니다.
+   Qt and PySide6 are used unmodified, as distributed by The Qt Company.
+
+2. 소스 코드 / Source code
+   - Qt:            https://download.qt.io/official_releases/qt/
+   - Qt for Python: https://download.qt.io/official_releases/QtForPython/
+                    https://code.qt.io/cgit/pyside/pyside-setup.git/
+   요청하시면 사용한 버전의 소스 코드를 제공하는 방법을 안내해 드립니다.
+   On request we will tell you how to obtain the source code of the exact version used.
+
+3. 라이브러리 교체 / Replacing the libraries
+   Qt 와 PySide6 파일은 실행 파일 안에 합쳐지지 않고 _internal\PySide6, _internal\shiboken6
+   폴더에 별도 파일(DLL, .pyd)로 들어 있습니다. 같은 버전 계열의 호환되는 파일로 바꿔
+   넣어 사용할 수 있으며, 이를 위해 앱을 수정하거나 그 부분을 디버깅하는 것을 막지 않습니다.
+   The Qt and PySide6 binaries are shipped as separate files (DLL/.pyd) in the
+   _internal\PySide6 and _internal\shiboken6 folders, not linked into the executable.
+   You may replace them with compatible versions, and you may modify the application
+   and reverse-engineer it for the purpose of debugging such modifications.
+
+문의 / Contact: jhkim@muplus.co.kr

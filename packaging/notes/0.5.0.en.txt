@@ -1,0 +1,4 @@
+• SeoulStill is now Still+. Your settings, presets and adjustments carry over.
+• Now available for Mac (Apple Silicon).
+• Still+ tells you when a new version is out (Settings › General › Updates).
+• New Help: press F1 or click the ? icon at the top.

@@ -1,0 +1,5 @@
+Pillow>=10.0
+pywebview>=5.0
+# 아래 둘은 Pro 업로드 기능용 (네이버 카페 · Google Drive · Dropbox)
+requests>=2.31
+keyring>=24

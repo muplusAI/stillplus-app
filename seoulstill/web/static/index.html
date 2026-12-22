@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Still+</title>
+<link rel="icon" href="/static/icon.png">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-home" viewBox="0 0 18 18"><path d="M2.25 7.875L9 2.25L15.75 7.875"/><path d="M3.75 6.75V14.25C3.75 14.6478 3.90804 15.0294 4.18934 15.3107C4.47064 15.592 4.85218 15.75 5.25 15.75H12.75C13.1478 15.75 13.5294 15.592 13.8107 15.3107C14.092 15.0294 14.25 14.6478 14.25 14.25V6.75"/><path d="M7.5 15.75V11.25H10.5V15.75"/></symbol>
+<symbol id="i-grid" viewBox="0 0 18 18"><path d="M3 2.25H6.75C7.16421 2.25 7.5 2.58579 7.5 3V6.75C7.5 7.16421 7.16421 7.5 6.75 7.5H3C2.58579 7.5 2.25 7.16421 2.25 6.75V3C2.25 2.58579 2.58579 2.25 3 2.25Z"/><path d="M11.25 2.25H15C15.4142 2.25 15.75 2.58579 15.75 3V6.75C15.75 7.16421 15.4142 7.5 15 7.5H11.25C10.8358 7.5 10.5 7.16421 10.5 6.75V3C10.5 2.58579 10.8358 2.25 11.25 2.25Z"/><path d="M3 10.5H6.75C7.16421 10.5 7.5 10.8358 7.5 11.25V15C7.5 15.4142 7.16421 15.75 6.75 15.75H3C2.58579 15.75 2.25 15.4142 2.25 15V11.25C2.25 10.8358 2.58579 10.5 3 10.5Z"/><path d="M11.25 10.5H15C15.4142 10.5 15.75 10.8358 15.75 11.25V15C15.75 15.4142 15.4142 15.75 15 15.75H11.25C10.8358 15.75 10.5 15.4142 10.5 15V11.25C10.5 10.8358 10.8358 10.5 11.25 10.5Z"/></symbol>
+<symbol id="i-list" viewBox="0 0 18 18"><path d="M6 4.5H15.75M6 9H15.75M6 13.5H15.75M2.25 4.5H2.2575M2.25 9H2.2575M2.25 13.5H2.2575"/></symbol>
+<symbol id="i-zoom" viewBox="0 0 18 18"><path d="M13.5 8.25C13.5 11.1495 11.1495 13.5 8.25 13.5C5.35051 13.5 3 11.1495 3 8.25C3 5.35051 5.35051 3 8.25 3C11.1495 3 13.5 5.35051 13.5 8.25Z"/><path d="M15.75 15.75L12.525 12.525M8.25 6V10.5M6 8.25H10.5"/></symbol>
+<symbol id="i-crop" viewBox="0 0 18 18"><path d="M4.5 1.5V12C4.5 12.3978 4.65804 12.7794 4.93934 13.0607C5.22064 13.342 5.60218 13.5 6 13.5H16.5"/><path d="M13.5 16.5V6C13.5 5.60218 13.342 5.22064 13.0607 4.93934C12.7794 4.65804 12.3978 4.5 12 4.5H1.5"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 18 18"><path d="M15.75 9C15.7514 10.5458 15.2222 12.0452 14.2509 13.2477C13.2795 14.4502 11.9249 15.2828 10.4134 15.6065C8.90187 15.9302 7.32505 15.7253 5.94647 15.026C4.56789 14.3267 3.47109 13.1755 2.83938 11.7646C2.20767 10.3538 2.07933 8.76893 2.47581 7.27485C2.87229 5.78078 3.76956 4.46805 5.01766 3.55607C6.26576 2.64409 7.78907 2.18812 9.33297 2.26437C10.8769 2.34062 12.3478 2.94447 13.5 3.975L15.75 6"/><path d="M15.75 2.25V6H12"/></symbol>
+<symbol id="i-eyedropper" viewBox="0 0 18 18"><path d="M1.5 16.5L2.25 15.75H4.5L11.25 9"/><path d="M2.25 15.75V13.5L9 6.75"/><path d="M11.25 4.5L13.8 1.95C14.0984 1.65163 14.503 1.48401 14.925 1.48401C15.347 1.48401 15.7516 1.65163 16.05 1.95C16.3484 2.24837 16.516 2.65304 16.516 3.075C16.516 3.49696 16.3484 3.90163 16.05 4.2L13.5 6.75L13.8 7.05C13.9477 7.19774 14.0649 7.37313 14.1449 7.56615C14.2248 7.75918 14.266 7.96607 14.266 8.175C14.266 8.38393 14.2248 8.59082 14.1449 8.78384C14.0649 8.97687 13.9477 9.15226 13.8 9.3C13.6523 9.44774 13.4769 9.56493 13.2838 9.64488C13.0908 9.72484 12.8839 9.76599 12.675 9.76599C12.4661 9.76599 12.2592 9.72484 12.0662 9.64488C11.8731 9.56493 11.6977 9.44774 11.55 9.3L8.7 6.45C8.55226 6.30226 8.43507 6.12687 8.35512 5.93384C8.27516 5.74082 8.23401 5.53393 8.23401 5.325C8.23401 5.11607 8.27516 4.90918 8.35512 4.71615C8.43507 4.52313 8.55226 4.34774 8.7 4.2C8.84774 4.05226 9.02313 3.93507 9.21615 3.85512C9.40918 3.77516 9.61607 3.73401 9.825 3.73401C10.0339 3.73401 10.2408 3.77516 10.4338 3.85512C10.6269 3.93507 10.8023 4.05226 10.95 4.2L11.25 4.5Z"/></symbol>
+<symbol id="i-compare" viewBox="0 0 18 18"><path d="M3.75 3H14.25C15.0784 3 15.75 3.67157 15.75 4.5V13.5C15.75 14.3284 15.0784 15 14.25 15H3.75C2.92157 15 2.25 14.3284 2.25 13.5V4.5C2.25 3.67157 2.92157 3 3.75 3Z"/><path d="M9 1.5V16.5"/></symbol>
+<symbol id="i-before-after" viewBox="0 0 18 18"><path d="M3.75 3H14.25C15.0784 3 15.75 3.67157 15.75 4.5V13.5C15.75 14.3284 15.0784 15 14.25 15H3.75C2.92157 15 2.25 14.3284 2.25 13.5V4.5C2.25 3.67157 2.92157 3 3.75 3Z"/><path d="M9 1.5V16.5"/><path class="f" d="M3.75 3H9V15H3.75C3.35218 15 2.97064 14.842 2.68934 14.5607C2.40804 14.2794 2.25 13.8978 2.25 13.5V4.5C2.25 4.10218 2.40804 3.72064 2.68934 3.43934C2.97064 3.15804 3.35218 3 3.75 3Z"/><path d="M11.625 7.5L13.125 9L11.625 10.5"/></symbol>
+<symbol id="i-type" viewBox="0 0 18 18"><path d="M3 5.25V3H15V5.25"/><path d="M9 3V15"/><path d="M6.75 15H11.25"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 18 18"><path d="M4.5 15V9.75"/><path d="M4.5 6.75V3"/><path d="M9 15V9"/><path d="M9 6V3"/><path d="M13.5 15V12"/><path d="M13.5 9V3"/><path d="M2.25 9.75H6.75"/><path d="M6.75 6H11.25"/><path d="M11.25 12H15.75"/></symbol>
+<symbol id="i-layers" viewBox="0 0 18 18"><path d="M9 2.25L1.5 6L9 9.75L16.5 6L9 2.25Z"/><path d="M1.5 12L9 15.75L16.5 12"/><path d="M1.5 9L9 12.75L16.5 9"/></symbol>
+<symbol id="i-history" viewBox="0 0 18 18"><path d="M2.25 9C2.25 10.335 2.64588 11.6401 3.38758 12.7501C4.12928 13.8601 5.18349 14.7253 6.41689 15.2362C7.65029 15.7471 9.00749 15.8808 10.3169 15.6203C11.6262 15.3599 12.829 14.717 13.773 13.773C14.717 12.829 15.3599 11.6262 15.6203 10.3169C15.8808 9.00749 15.7471 7.65029 15.2362 6.41689C14.7253 5.18349 13.8601 4.12928 12.7501 3.38758C11.6401 2.64588 10.335 2.25 9 2.25C7.11296 2.2571 5.30173 2.99342 3.945 4.305L2.25 6"/><path d="M2.25 2.25V6H6"/><path d="M9 5.25V9L12 10.5"/></symbol>
+<symbol id="i-settings" viewBox="0 0 18 18"><path d="M11.25 9C11.25 10.2426 10.2426 11.25 9 11.25C7.75736 11.25 6.75 10.2426 6.75 9C6.75 7.75736 7.75736 6.75 9 6.75C10.2426 6.75 11.25 7.75736 11.25 9Z"/><path d="M14.25 9C14.25 11.8995 11.8995 14.25 9 14.25C6.10051 14.25 3.75 11.8995 3.75 9C3.75 6.10051 6.10051 3.75 9 3.75C11.8995 3.75 14.25 6.10051 14.25 9Z"/><path d="M9 1.5V3.75M9 14.25V16.5M1.5 9H3.75M14.25 9H16.5M3.675 3.675L5.25 5.25M12.75 12.75L14.325 14.325M3.675 14.325L5.25 12.75M12.75 5.25L14.325 3.675"/></symbol>
+<symbol id="i-info" viewBox="0 0 18 18"><path d="M15.75 9C15.75 12.7279 12.7279 15.75 9 15.75C5.27208 15.75 2.25 12.7279 2.25 9C2.25 5.27208 5.27208 2.25 9 2.25C12.7279 2.25 15.75 5.27208 15.75 9Z"/><path d="M9 12V9M9 6H9.01"/></symbol>
+<symbol id="i-help" viewBox="0 0 18 18"><path d="M15.75 9C15.75 12.7279 12.7279 15.75 9 15.75C5.27208 15.75 2.25 12.7279 2.25 9C2.25 5.27208 5.27208 2.25 9 2.25C12.7279 2.25 15.75 5.27208 15.75 9Z"/><path d="M7.1 7.05C7.28 6.25 8.05 5.7 9 5.7C10.08 5.7 10.9 6.4 10.9 7.35C10.9 8.6 9 8.75 9 10.1M9 12.45H9.01"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 18 18"><path d="M4.5 6.75L9 11.25L13.5 6.75"/></symbol>
+<symbol id="i-chevron-up" viewBox="0 0 18 18"><path d="M4.5 11.25L9 6.75L13.5 11.25"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 18 18"><path d="M6.75 13.5L11.25 9L6.75 4.5"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 18 18"><path d="M11.25 13.5L6.75 9L11.25 4.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 18 18"><path d="M9 3.75V14.25M3.75 9H14.25"/></symbol>
+<symbol id="i-close" viewBox="0 0 18 18"><path d="M13.5 4.5L4.5 13.5M4.5 4.5L13.5 13.5"/></symbol>
+<symbol id="i-check" viewBox="0 0 18 18"><path d="M15 4.5L6.75 12.75L3 9"/></symbol>
+<symbol id="i-select-all" viewBox="0 0 18 18"><path d="M5.25 2.25H3.75C3.35218 2.25 2.97064 2.40804 2.68934 2.68934C2.40804 2.97064 2.25 3.35218 2.25 3.75M8.25 2.25H9.75M12.75 2.25C13.1478 2.25 13.5294 2.40804 13.8107 2.68934C14.092 2.97064 14.25 3.35218 14.25 3.75M2.25 6.75V8.25M2.25 11.25C2.25 11.6478 2.40804 12.0294 2.68934 12.3107C2.97064 12.592 3.35218 12.75 3.75 12.75"/><path d="M7.5 6H14.25C15.0784 6 15.75 6.67157 15.75 7.5V14.25C15.75 15.0784 15.0784 15.75 14.25 15.75H7.5C6.67157 15.75 6 15.0784 6 14.25V7.5C6 6.67157 6.67157 6 7.5 6Z"/><path d="M8.625 10.875L10.125 12.375L13.125 9.375"/></symbol>
+<symbol id="i-folder" viewBox="0 0 18 18"><path d="M15 15C15.3978 15 15.7794 14.842 16.0607 14.5607C16.342 14.2794 16.5 13.8978 16.5 13.5V6C16.5 5.60218 16.342 5.22065 16.0607 4.93934C15.7794 4.65804 15.3978 4.5 15 4.5H9.075C8.82287 4.50373 8.57387 4.44383 8.35102 4.32585C8.12817 4.20787 7.93866 4.03561 7.8 3.825L7.2 2.925C7.06134 2.71439 6.87183 2.54214 6.64898 2.42416C6.42613 2.30618 6.17713 2.24628 5.925 2.25H3C2.60218 2.25 2.22064 2.40804 1.93934 2.68934C1.65804 2.97065 1.5 3.35218 1.5 3.75V13.5C1.5 13.8978 1.65804 14.2794 1.93934 14.5607C2.22064 14.842 2.60218 15 3 15H15Z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 18 18"><path d="M15.75 11.25V14.25C15.75 14.6478 15.592 15.0294 15.3107 15.3107C15.0294 15.592 14.6478 15.75 14.25 15.75H3.75C3.35218 15.75 2.97064 15.592 2.68934 15.3107C2.40804 15.0294 2.25 14.6478 2.25 14.25V11.25"/><path d="M12.75 6L9 2.25L5.25 6"/><path d="M9 2.25V11.25"/></symbol>
+<symbol id="i-download" viewBox="0 0 18 18"><path d="M15.75 11.25V14.25C15.75 14.6478 15.592 15.0294 15.3107 15.3107C15.0294 15.592 14.6478 15.75 14.25 15.75H3.75C3.35218 15.75 2.97064 15.592 2.68934 15.3107C2.40804 15.0294 2.25 14.6478 2.25 14.25V11.25"/><path d="M5.25 7.5L9 11.25L12.75 7.5"/><path d="M9 11.25V2.25"/></symbol>
+<symbol id="i-film" viewBox="0 0 18 18"><path d="M3.75 2.25H14.25C15.0784 2.25 15.75 2.92157 15.75 3.75V14.25C15.75 15.0784 15.0784 15.75 14.25 15.75H3.75C2.92157 15.75 2.25 15.0784 2.25 14.25V3.75C2.25 2.92157 2.92157 2.25 3.75 2.25Z"/><path d="M5.25 2.25V15.75M12.75 2.25V15.75M2.25 5.625H5.25M2.25 9H15.75M2.25 12.375H5.25M12.75 5.625H15.75M12.75 12.375H15.75"/></symbol>
+<symbol id="i-wand" viewBox="0 0 18 18"><path d="M10.5 3.75L2.25 12L4.5 14.25L12.75 6L10.5 3.75Z"/><path d="M9 5.25L11.25 7.5"/><path d="M14.25 1.5V4.5M12.75 3H15.75M15 7.5V9M14.25 8.25H15.75"/></symbol>
+<symbol id="i-eye" viewBox="0 0 18 18"><path d="M1.5 9C1.5 9 4.125 3.75 9 3.75C13.875 3.75 16.5 9 16.5 9C16.5 9 13.875 14.25 9 14.25C4.125 14.25 1.5 9 1.5 9Z"/><path d="M11.25 9C11.25 10.2426 10.2426 11.25 9 11.25C7.75736 11.25 6.75 10.2426 6.75 9C6.75 7.75736 7.75736 6.75 9 6.75C10.2426 6.75 11.25 7.75736 11.25 9Z"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 18 18"><path d="M7.42499 3.9C7.94315 3.79405 8.47114 3.74376 8.99999 3.75C13.875 3.75 16.5 9 16.5 9C15.9666 9.97872 15.3114 10.8859 14.55 11.7"/><path d="M4.95 4.95C2.925 6.3 1.5 9 1.5 9C1.5 9 4.125 14.25 9 14.25C10.425 14.25 11.7 13.8 12.75 13.2"/><path d="M7.42498 7.425C7.10001 7.85829 6.94224 8.39426 6.98064 8.9345C7.01903 9.47475 7.25101 9.98302 7.63399 10.366C8.01696 10.749 8.52523 10.9809 9.06548 11.0193C9.60572 11.0577 10.1417 10.9 10.575 10.575"/><path d="M2.25 2.25L15.75 15.75"/></symbol>
+<symbol id="i-panel-right" viewBox="0 0 18 18"><path d="M3.75 2.25H14.25C15.0784 2.25 15.75 2.92157 15.75 3.75V14.25C15.75 15.0784 15.0784 15.75 14.25 15.75H3.75C2.92157 15.75 2.25 15.0784 2.25 14.25V3.75C2.25 2.92157 2.92157 2.25 3.75 2.25Z"/><path d="M11.25 2.25V15.75"/></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 18 18"><path d="M3.75 9H14.25M9.75 13.5L14.25 9L9.75 4.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 18 18"><path d="M7.5 6H14.25C15.0784 6 15.75 6.67157 15.75 7.5V14.25C15.75 15.0784 15.0784 15.75 14.25 15.75H7.5C6.67157 15.75 6 15.0784 6 14.25V7.5C6 6.67157 6.67157 6 7.5 6Z"/><path d="M3 12V3.75C3 3.55109 3.07902 3.36032 3.21967 3.21967C3.36032 3.07902 3.55109 3 3.75 3H12"/></symbol>
+<symbol id="i-reset" viewBox="0 0 18 18"><path d="M2.25 5.25V9.75H6.75"/><path d="M15.75 12.75C15.7488 11.4475 15.3708 10.1731 14.6616 9.08066C13.9523 7.98817 12.9421 7.12423 11.7529 6.59302C10.5636 6.06181 9.24604 5.88604 7.9591 6.08689C6.67217 6.28775 5.47084 6.85666 4.5 7.725L2.25 9.75"/></symbol>
+<symbol id="i-grid3" viewBox="0 0 18 18"><path d="M3.75 2.25H14.25C15.0784 2.25 15.75 2.92157 15.75 3.75V14.25C15.75 15.0784 15.0784 15.75 14.25 15.75H3.75C2.92157 15.75 2.25 15.0784 2.25 14.25V3.75C2.25 2.92157 2.92157 2.25 3.75 2.25Z"/><path d="M6.75 2.25V15.75M11.25 2.25V15.75M2.25 6.75H15.75M2.25 11.25H15.75"/></symbol>
+<symbol id="i-warn" viewBox="0 0 18 18"><path d="M9 2.25L1.5 15H16.5L9 2.25Z"/><path d="M9 7.5V10.5M9 12.75H9.01"/></symbol>
+<symbol id="i-trash" viewBox="0 0 18 18"><path d="M2.25 4.5H15.75M6 4.5V3C6 2.80109 6.07902 2.61032 6.21967 2.46967C6.36032 2.32902 6.55109 2.25 6.75 2.25H11.25C11.4489 2.25 11.6397 2.32902 11.7803 2.46967C11.921 2.61032 12 2.80109 12 3V4.5M14.25 4.5L13.5 15C13.5 15.3978 13.342 15.7794 13.0607 16.0607C12.7794 16.342 12.3978 16.5 12 16.5H6C5.60218 16.5 5.22064 16.342 4.93934 16.0607C4.65804 15.7794 4.5 15.3978 4.5 15L3.75 4.5"/></symbol>
+<symbol id="i-minus" viewBox="0 0 18 18"><path d="M3.75 9H14.25"/></symbol>
+<symbol id="i-badge-check" viewBox="0 0 18 18"><path d="M15.75 9C15.75 12.7279 12.7279 15.75 9 15.75C5.27208 15.75 2.25 12.7279 2.25 9C2.25 5.27208 5.27208 2.25 9 2.25C12.7279 2.25 15.75 5.27208 15.75 9Z"/><path d="M6.375 9L8.25 10.875L11.625 7.125"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 16 16"><path d="M8 13.2V3.4"/><path d="M4.6 6.8 8 3.4 11.4 6.8"/></symbol>
+<symbol id="i-arrow-down" viewBox="0 0 16 16"><path d="M8 2.8V12.6"/><path d="M4.6 9.2 8 12.6 11.4 9.2"/></symbol>
+<symbol id="i-rotate-ccw" viewBox="0 0 16 16"><path d="M3 8.4A5 5 0 1 0 8 3.4"/><path d="M10.3 1.1 8 3.4 10.3 5.7"/></symbol>
+<symbol id="i-rotate-cw" viewBox="0 0 16 16"><path d="M13 8.4A5 5 0 1 1 8 3.4"/><path d="M5.7 1.1 8 3.4 5.7 5.7"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 16 16"><path d="M10.9 2.9 13.1 5.1 5.5 12.7 2.6 13.4 3.3 10.5Z"/><path d="M9.3 4.5 11.5 6.7"/></symbol>
+<symbol id="i-star" viewBox="0 0 16 16"><path d="M8 2 9.53 6.2 13.99 6.35 10.47 9.1 11.7 13.4 8 10.9 4.3 13.4 5.53 9.1 2.01 6.35 6.47 6.2Z"/></symbol>
+<symbol id="i-crown" viewBox="0 0 16 16"><path d="M1.5 12V4.8L5.2 8.2 8 2.6 10.8 8.2 14.5 4.8V12Z"/><path d="M1.5 13h13v1.8a0.6 0.6 0 0 1-0.6 0.6H2.1a0.6 0.6 0 0 1-0.6-0.6Z"/></symbol>
+</defs></svg>
+<header class="top">
+  <div class="tl">
+    <button class="icbtn" type="button" id="homeBtn" title="홈 · 최근 폴더" aria-label="홈"><svg class="ic lg" aria-hidden="true"><use href="#i-home"/></svg></button>
+    <b class="doctitle" id="docTitle">Still+</b>
+  </div>
+  <nav class="steps" id="steps" aria-label="작업 단계">
+    <button class="step" type="button" data-step="0">EXIF</button>
+    <button class="step" type="button" data-step="1">파일명 · 폴더</button>
+    <button class="step" type="button" data-step="2">보정</button>
+    <button class="step" type="button" data-step="3">내보내기</button>
+    <button class="step pro" type="button" data-step="4">업로드 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
+  </nav>
+  <div class="tr">
+    <button class="icbtn" type="button" id="historyBtn" title="모든 단계에서 한 작업 보기 · 되돌리기" aria-label="작업 기록"><svg class="ic lg" aria-hidden="true"><use href="#i-history"/></svg></button>
+    <button class="icbtn" type="button" id="settingsBtn" title="설정" aria-label="설정"><svg class="ic lg" aria-hidden="true"><use href="#i-settings"/></svg></button>
+    <button class="icbtn" type="button" id="helpBtn" title="도움말 (F1)" aria-label="도움말"><svg class="ic lg" aria-hidden="true"><use href="#i-help"/></svg></button>
+    <button class="icbtn" type="button" id="aboutBtn" title="앱 정보" aria-label="정보"><svg class="ic lg" aria-hidden="true"><use href="#i-info"/></svg></button>
+    <button class="icbtn" type="button" id="panelBtn" title="오른쪽 패널 접기 · 펴기" aria-label="패널" aria-pressed="false"><svg class="ic lg" aria-hidden="true"><use href="#i-panel-right"/></svg></button>
+  </div>
+</header>
+
+<div class="pages">
+<!-- ============================================================ 1 불러오기 · EXIF -->
+<section class="page" id="page0">
+  <main class="main">
+    <section id="empty" class="home">
+      <div class="opencard">
+        <div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg></div>
+        <div class="grow"><b>폴더 불러오기</b><div class="sub">스캔한 사진이 있는 폴더를 열어요 · JPG · TIFF · PNG · WebP · 원본은 바꾸지 않아요</div></div>
+        <button class="btn pro" type="button" data-act="neg" title="스트립 스캔을 컷별로 나누고, 네거티브를 양화로 반전해요 (별도 창)">네거 변환 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
+        <button class="btn pri" type="button" data-act="open">폴더 열기 <kbd>Ctrl+O</kbd></button>
+      </div>
+      <div class="row homehead">
+        <h2>최근 폴더</h2><span class="faint" id="recentN"></span><span class="grow"></span>
+        <div class="seg icons" role="group" aria-label="보기">
+          <button type="button" id="recentCards" aria-pressed="true" title="카드" aria-label="카드"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+          <button type="button" id="recentList" aria-pressed="false" title="목록" aria-label="목록"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+        </div>
+      </div>
+      <div id="recent" class="recent cards"></div>
+      <p id="recentEmpty" class="muted center" hidden>아직 연 폴더가 없어요. 위에서 스캔 폴더를 열어 보세요.</p>
+    </section>
+
+    <section id="work" hidden>
+      <div id="memoBar" class="memobar pro" hidden>
+        <svg class="crown big" viewBox="0 0 16 16" role="img" aria-label="Pro"><path d="M1.5 12V4.8L5.2 8.2 8 2.6 10.8 8.2 14.5 4.8V12Z"/><rect x="1.5" y="13" width="13" height="1.8" rx="0.6"/></svg>
+        <div class="grow"><b class="accent">이 롤과 맞는 촬영 메모가 있어요</b><br><span id="memoText" class="small"></span></div>
+        <button class="btn pri sm" type="button" id="memoGo">컷과 맞춰 불러오기</button>
+        <button class="btn sm" type="button" id="memoOther">다른 메모…</button>
+        <button class="btn sm" type="button" id="memoX" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="titleblock v6-off">
+        <div>
+          <h1 id="folderName" class="title"></h1>
+          <div class="sub">롤 정보를 넣고 사진별 값을 고쳐요</div>
+        </div>
+        <span class="grow"></span>
+        <button class="btn sm" type="button" data-act="open" title="스캔한 사진이 있는 폴더를 열어요 (JPG · TIFF · PNG · WebP)">폴더 불러오기…</button>
+        <button class="btn sm pro" type="button" data-act="neg" title="스트립 스캔을 컷별로 나누고, 네거티브를 양화로 반전해요 (별도 창)">네거 변환 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
+      </div>
+      <div class="stats v6-off">
+        <div class="stat-card accent"><span class="k">작업 대상</span><span class="v" id="stTarget">—</span><span class="s" id="stTargetSub"></span></div>
+        <div class="stat-card"><span class="k">불러온 사진</span><span class="v" id="stLoaded">—</span><span class="s" id="stLoadedSub"></span></div>
+        <div class="stat-card"><span class="k">선택</span><span class="v" id="stSel">—</span><span class="s">선택 사진 탭에서 고쳐요</span></div>
+        <div class="stat-card"><span class="k">EXIF 기록</span><span class="v" id="stWrote">—</span><span class="s" id="stWroteSub"></span></div>
+      </div>
+      <div class="panel grow bare">
+        <div class="pbody">
+      <div id="grid" class="grid" role="listbox" aria-multiselectable="true" aria-label="사진"></div>
+      <div id="tableBox" class="tablebox" hidden>
+        <table class="exif">
+          <thead><tr><th>파일</th><th>촬영 일시</th><th>조리개</th><th>셔터</th><th>초점거리</th><th>위치</th><th>제목</th><th>등급</th><th>메모</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+        </div>
+      </div>
+      <div class="actbar" id="actBar" role="toolbar" aria-label="선택한 사진">
+        <span class="ab-n" id="photoSub"></span>
+        <button class="abbtn" type="button" id="selAll"><svg class="ic" aria-hidden="true"><use href="#i-select-all"/></svg>전체 선택</button>
+        <button class="abbtn" type="button" id="selNone"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>선택 해제</button>
+        <button class="abbtn" type="button" id="editBtn" disabled title="선택한 사진의 제목 · 등급 · 조리개 · 셔터 · 촬영 일시를 따로 고쳐요 (사진을 더블클릭해도 돼요)"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>값 고치기</button>
+        <button class="abbtn" type="button" id="exclBtn" disabled title="선택한 사진을 이번 작업(EXIF 쓰기 · 파일명 · 내보내기 · 업로드)에서 빼요"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="lb">제외</span></button>
+        <button class="abbtn" type="button" id="copyDown" hidden><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>첫 행 값 아래로 복사</button>
+        <button class="abbtn pro" type="button" id="memoBtn" title="휴대폰 등에 적어 둔 컷별 기록(CSV · JSON)을 각 사진에 맞춰 채워요">촬영 메모 불러오기 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
+        <span class="ab-sep"></span>
+        <div class="seg icons" role="group" aria-label="보기">
+          <button type="button" id="viewGrid" aria-pressed="true" title="그리드" aria-label="그리드"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+          <button type="button" id="viewTable" aria-pressed="false" title="36컷 숫자를 빠르게 넣을 때" aria-label="표"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="insp">
+    <div class="tabs v6-off" role="tablist">
+      <button type="button" role="tab" id="tabRoll" aria-selected="true" title="모든 사진에 공통으로 들어갈 값">롤 전체</button>
+      <button type="button" role="tab" id="tabPhoto" aria-selected="false" title="가운데에서 선택한 사진에만 따로 줄 값 (비우면 롤 값)">선택 사진</button>
+    </div>
+    <div class="insp-body">
+      <div id="rollBox" class="form">
+        <h3 class="isec">장비</h3>
+        <label class="lab" for="kit">내 조합</label>
+        <select id="kit" class="in"></select>
+        <label class="lab" for="cam">카메라</label>
+        <select id="cam" class="in"></select>
+        <label class="lab" for="lens">렌즈</label>
+        <select id="lens" class="in"></select>
+        <label class="chk"><input type="checkbox" id="allLenses"> 다른 마운트 렌즈도 보기</label>
+        <label class="lab" for="film">필름</label>
+        <select id="film" class="in"></select>
+        <h3 class="isec">촬영</h3>
+        <div class="two">
+          <div><label class="lab" for="iso">노출 ISO <span id="push" class="accent"></span></label><input id="iso" class="in mono" type="number" min="1" max="25600"></div>
+          <div><label class="lab" for="date">촬영일</label><input id="date" class="in mono" type="date"></div>
+        </div>
+        <h3 class="isec">설명</h3>
+        <label class="lab" for="title">제목 (기본)</label>
+        <input id="title" class="in" placeholder="비우면 제목 없음 (사진별 제목이 우선)">
+        <label class="lab" for="subject">주제</label>
+        <input id="subject" class="in" placeholder="예: 봄 산책">
+        <span class="lab">등급 (기본)</span>
+        <div class="stars" id="rollStars" data-none="바꾸지 않음"></div>
+        <p class="small"><span id="artist" class="muted"></span> <button type="button" class="link" id="artistBtn">설정</button></p>
+        <div class="two">
+          <button class="btn sm" type="button" id="saveKit">현재 조합 저장</button>
+          <button class="btn sm" type="button" id="presetBtn">프리셋 관리…</button>
+        </div>
+      </div>
+
+      <div id="photoBox" class="form" hidden>
+        <div class="pv"><img id="pv" alt=""></div>
+        <h2 id="insHead" class="h2"></h2>
+        <details id="infoBox"><summary>파일 정보</summary><dl class="kv" id="info"></dl></details>
+        <div class="rollsum"><span id="rollSum"></span><button type="button" class="link" id="toRoll">롤 편집</button></div>
+        <p class="muted small">비우면 롤 값을 써요. 여러 장을 골랐다면 입력한 값이 모두에 들어가요.</p>
+        <label class="lab" for="pTitle">제목</label>
+        <input id="pTitle" class="in">
+        <span class="lab">등급</span>
+        <div class="stars" id="pStars" data-none="롤 값"></div>
+        <div class="two">
+          <div><label class="lab" for="pF">조리개</label><input id="pF" class="in mono" placeholder="예: 8"></div>
+          <div><label class="lab" for="pS">셔터</label><input id="pS" class="in mono" placeholder="예: 1/125"></div>
+        </div>
+        <label class="lab" for="pWhen">촬영 일시</label>
+        <input id="pWhen" class="in mono" title="형식: 2026-04-05 14:30 (시각은 없어도 돼요)">
+        <label class="lab" for="pMemo">메모</label>
+        <textarea id="pMemo" class="in" rows="2" placeholder="컷 메모"></textarea>
+        <button class="btn sm" type="button" id="revert" title="선택한 사진의 사진별 값을 지우고 롤 정보를 쓰게 해요">롤 값으로 되돌리기</button>
+      </div>
+
+      <details id="prevBox"><summary id="prevSum">쓰기 미리보기</summary><dl class="tags" id="tags"></dl></details>
+      <h3 class="isec">옵션</h3>
+      <label class="chk"><input type="checkbox" id="backup"> 원본 백업 후 쓰기 (_original 폴더에 보관)</label>
+      <label class="chk"><input type="checkbox" id="memoDesc" checked> 컷 메모를 주석(설명)에 필름 정보와 함께 넣기</label>
+      <p id="msg0" class="msg" role="status"></p>
+    </div>
+    <div class="insp-foot">
+      <div id="prog0" class="prog" hidden>
+        <div class="bar"><div></div></div>
+        <p class="small ptext"></p>
+        <button class="btn sm" type="button" id="stop0" title="지금 쓰는 사진까지 마치고 멈춥니다">중지</button>
+      </div>
+      <button class="btn pri" type="button" id="writeBtn" disabled>EXIF 쓰기</button>
+      <button class="btn ghost" type="button" data-go="1">다음: 파일명 · 폴더<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ 2 파일명 · 폴더 -->
+<section class="page" id="page1" hidden>
+  <main class="main">
+    <section>
+      <div class="nofolder" hidden><p class="muted">1단계에서 폴더를 불러오세요</p></div>
+      <div class="f2top">
+        <span class="pill ok" id="f2Pill"><svg class="ic sm" aria-hidden="true"><use id="f2PillIc" href="#i-check"/></svg><span id="f2PillT">이름 충돌 없음</span></span>
+        <span class="faint small" id="f2Sum"></span>
+      </div>
+      <div class="f2list" id="renameRows" role="listbox" aria-multiselectable="true" aria-label="사진 이름 미리보기"></div>
+      <p id="msg1" class="msg" role="status"></p>
+      <div class="actbar" id="f2Bar" role="toolbar" aria-label="선택한 사진">
+        <span class="ab-n" id="f2Sub"></span>
+        <button class="abbtn" type="button" id="f2All"><svg class="ic" aria-hidden="true"><use href="#i-select-all"/></svg>전체 선택</button>
+        <button class="abbtn" type="button" id="f2Excl" disabled title="선택한 사진을 이번 작업에서 빼요 (1단계와 같이 적용돼요)"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>제외</button>
+        <button class="abbtn" type="button" id="f2Incl" disabled><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>다시 포함</button>
+      </div>
+    </section>
+  </main>
+  <aside class="insp">
+    <div class="insp-body">
+      <h3 class="isec">파일명 템플릿</h3>
+      <div class="chips tplchips" id="usedChips" aria-label="쓰는 항목 (끌어서 순서 바꾸기)"></div>
+      <div class="addchips" id="availChips" aria-label="항목 추가"></div>
+      <div class="f2field"><label class="lab" for="sep">구분자</label>
+        <select id="sep" class="in">
+          <option value="-">- 하이픈</option>
+          <option value="_">_ 밑줄</option>
+          <option value="">없음</option>
+        </select></div>
+      <div class="exbox"><span class="faint small">결과 예시</span><span id="example" class="exname"></span></div>
+      <div class="f2sechead"><h3 class="isec">연 · 월 폴더 정리</h3><label class="chk"><input type="checkbox" id="orgOn" aria-label="연 · 월 폴더 정리" checked></label></div>
+      <div id="orgBox">
+        <div class="f2field"><span class="lab">날짜 기준</span>
+          <div class="seg" role="group" aria-label="날짜 기준" id="basisSeg"><button type="button" data-v="shot" aria-pressed="true" title="EXIF 촬영일, 없으면 1단계 롤 촬영일">촬영일</button><button type="button" data-v="file" aria-pressed="false" title="파일 날짜">스캔일</button></div></div>
+        <div class="f2field"><label class="lab" for="struct">구조</label><select id="struct" class="in"></select></div>
+        <div class="f2field"><span class="lab">방식</span>
+          <div class="seg" role="group" aria-label="방식" id="mvSeg"><button type="button" data-v="move" aria-pressed="true">이동</button><button type="button" data-v="copy" aria-pressed="false" title="원본은 그대로 두고 새 이름으로 복사해요">복사</button></div></div>
+        <div class="f2field"><label class="lab" for="dest">대상</label><select id="dest" class="in"></select></div>
+        <pre id="tree" class="tree"></pre>
+      </div>
+    </div>
+    <div class="insp-foot">
+      <button class="btn pri" type="button" id="orgBtn" disabled>이름 바꾸고 정리</button>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ 3 보정 -->
+<section class="page" id="page2" hidden>
+  <main class="main editmain">
+    <div class="titleblock">
+      <div class="names"><h1 class="title">보정</h1><div id="eName" class="sub">1단계에서 폴더를 불러오세요</div></div>
+      <span class="grow"></span>
+      <button class="btn" type="button" id="ePrev" title="이전 사진"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg>이전 사진</button>
+      <button class="btn" type="button" id="eNext" title="다음 사진">다음 사진<svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+    </div>
+    <p id="eHint" class="hint" hidden></p>
+    <div class="panel grow">
+      <div class="phead">
+        <div><h2>미리보기</h2><div id="eInfo" class="sub"></div></div>
+        <span class="grow"></span>
+        <span class="muted">격자</span>
+      <div class="seg" role="group" aria-label="격자" id="gridSeg">
+        <button type="button" data-g="0" aria-pressed="false">끄기</button>
+        <button type="button" data-g="3" aria-pressed="true">3분할</button>
+        <button type="button" data-g="8" aria-pressed="false">촘촘히</button>
+      </div>
+      <button class="btn sm" type="button" id="beforeBtn" aria-pressed="false">보정 전 보기</button>
+      </div>
+      <div class="pbody pane">
+        <div class="viewer" id="viewer">
+          <canvas id="eCanvas"></canvas>
+          <canvas id="eGrid" class="overlay"></canvas>
+          <p id="eEmpty" class="muted">1단계에서 폴더를 불러오세요</p>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead">
+        <div><h2>필름 스트립</h2><div id="eCount" class="sub"></div></div>
+        <span class="grow"></span>
+        <div class="progress"><i id="eProg" style="width:0%"></i></div>
+        <div class="seg" role="group" aria-label="보기" id="filterSeg">
+        <button type="button" data-f="all" aria-pressed="true">전체</button>
+        <button type="button" data-f="done" aria-pressed="false">보정됨</button>
+        <button type="button" data-f="todo" aria-pressed="false">미보정</button>
+        </div>
+      </div>
+      <div class="pbody tight">
+        <div class="strip" id="strip" role="listbox" aria-label="사진"></div>
+      </div>
+    </div>
+  </main>
+  <aside class="insp wide">
+    <div class="insp-body pt">
+      <div class="row"><h2 class="title">이 사진 보정</h2><span class="grow"></span><span id="eChip" class="chip">원본</span></div>
+
+      <details class="sec" open id="sec0">
+        <summary><span>① 수평 · 회전</span><span class="status" id="angleStatus"></span><label class="sectog chk sw" title="이 구역 켜기 · 끄기"><input type="checkbox" data-sec="geo" checked aria-label="수평 · 회전 적용"></label></summary>
+        <button class="btn sm full" type="button" id="autoTilt" title="사진에서 긴 수평·수직선을 찾아 자동으로 맞춥니다">자동 수평</button>
+        <div class="row"><span class="muted">기울기</span><span class="grow"></span>
+          <button class="btn sm" type="button" data-da="-0.1">−0.1</button><button class="btn sm" type="button" data-da="0.1">+0.1</button><button class="btn sm" type="button" data-da="0">0</button></div>
+        <input type="range" id="angle" min="-150" max="150" step="1" value="0" aria-label="기울기">
+        <div class="row"><button class="btn sm" type="button" data-rot="-90"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>90°</button><button class="btn sm" type="button" data-rot="90"><svg class="ic" aria-hidden="true"><use href="#i-rotate-cw"/></svg>90°</button><button class="btn sm" type="button" id="flipBtn">좌우 반전</button></div>
+        <label class="chk"><input type="checkbox" id="autoCrop" checked> 기울인 만큼 가장자리 자동으로 잘라내기</label>
+        <p id="cropInfo" class="muted small"></p>
+      </details>
+
+      <details class="sec" id="sec1">
+        <summary><span>② 톤 · 커브</span><span class="status" id="curveStatus"></span><label class="sectog chk sw" title="이 구역 켜기 · 끄기"><input type="checkbox" data-sec="tone" checked aria-label="톤 · 커브 적용"></label></summary>
+        <div class="row nowrap"><button class="btn sm chipon" type="button" id="autoLevel">자동 레벨</button>
+          <select id="autoMode" class="in"><option value="rgb">밝기만 (RGB)</option><option value="ch">채널별 (색 틀어짐 보정)</option></select></div>
+        <p id="autoInfo" class="muted small">히스토그램 양 끝 0.5%를 잘라 검정·흰색을 맞춥니다.</p>
+        <p class="lab">커브</p>
+        <div class="seg" role="group" aria-label="채널" id="chSeg">
+          <button type="button" data-ch="rgb" aria-pressed="true">RGB</button>
+          <button type="button" data-ch="r" aria-pressed="false">빨강</button>
+          <button type="button" data-ch="g" aria-pressed="false">초록</button>
+          <button type="button" data-ch="b" aria-pressed="false">파랑</button>
+        </div>
+        <select id="curvePreset" class="in"></select>
+        <canvas id="curve" class="curve" width="300" height="300" title="빈 곳 클릭: 점 추가 · 끌기: 조정 · 더블클릭/Delete: 점 삭제"></canvas>
+        <div class="io"><label class="muted small" for="cIn">입력</label><label class="muted small" for="cOut">출력</label><span></span>
+          <input id="cIn" class="in mono" type="number" min="0" max="255"><input id="cOut" class="in mono" type="number" min="0" max="255"><button class="btn sm" type="button" id="cDel">점 삭제</button></div>
+        <div class="row">
+          <button class="btn sm" type="button" data-drop="black" aria-pressed="false" title="사진에서 가장 어두워야 할 곳을 클릭">검정점</button>
+          <button class="btn sm" type="button" data-drop="gray" aria-pressed="false" title="무채색(회색)이어야 할 곳을 클릭 — 색 틀어짐 보정">회색점</button>
+          <button class="btn sm" type="button" data-drop="white" aria-pressed="false" title="사진에서 가장 밝아야 할 곳을 클릭">흰점</button>
+          <button class="btn sm" type="button" id="resetCh">채널 초기화</button>
+        </div>
+      </details>
+
+      <details class="sec" id="sec2">
+        <summary><span>③ 색</span><span class="status" id="colorStatus"></span><label class="sectog chk sw" title="이 구역 켜기 · 끄기"><input type="checkbox" data-sec="color" checked aria-label="색 적용"></label></summary>
+        <div class="row"><label for="temp">색온도</label><span class="grow"></span><span id="tempVal" class="muted mono">0</span></div>
+        <input type="range" id="temp" min="-100" max="100" value="0">
+        <div class="row"><label for="sat">채도</label><span class="grow"></span><span id="satVal" class="muted mono">0</span></div>
+        <input type="range" id="sat" min="-100" max="100" value="0">
+      </details>
+      <p id="msg2" class="msg" role="status"></p>
+    </div>
+    <div class="insp-foot">
+      <div class="grid3">
+        <button class="btn sm" type="button" id="copyAdj">설정 복사</button>
+        <button class="btn sm" type="button" id="pasteAdj" disabled title="복사한 설정 없음">붙여넣기</button>
+        <button class="btn sm" type="button" id="prevAdj" title="바로 앞 사진의 보정 값을 그대로 가져옵니다">이전 사진 값</button>
+      </div>
+      <div class="grid2">
+        <button class="btn sm" type="button" id="resetAdj">이 사진 초기화</button>
+        <button class="btn sm" type="button" id="nextPhoto">다음 사진<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      </div>
+      <button class="btn pri" type="button" data-go="3">다음: 내보내기<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ 4 내보내기 -->
+<section class="page" id="page3" hidden>
+  <main class="main">
+    <section>
+      <div class="titleblock">
+        <div><h1 class="title">내보내기</h1><div class="sub">카페 · SNS · 인화용 크기로 저장해요</div></div>
+      </div>
+      <div class="xpv" id="xPv" hidden>
+        <img id="xPvImg" alt="">
+        <div class="xov"><span id="xOvFrom"></span><b id="xOvTo"></b></div>
+        <div class="xnote">원본은 그대로 두고 새로 저장해요</div>
+      </div>
+      <div class="stats v6-off">
+        <div class="stat-card accent"><span class="k">내보낼 사진</span><span class="v" id="xStN">—</span><span class="s" id="xStNSub"></span></div>
+        <div class="stat-card"><span class="k">크기</span><span class="v" id="xStSize">—</span><span class="s" id="xStSizeSub"></span></div>
+        <div class="stat-card"><span class="k">형식</span><span class="v" id="xStFmt">—</span><span class="s" id="xStFmtSub"></span></div>
+        <div class="stat-card"><span class="k">보정 적용</span><span class="v" id="xStAdj">—</span><span class="s" id="xStAdjSub"></span></div>
+      </div>
+      <div class="panel grow">
+        <div class="phead">
+          <div><h2>내보내기 설정</h2><div class="sub" id="xPresetSub"></div></div>
+          <span class="grow"></span>
+          <div class="presets" id="xPresets" role="radiogroup" aria-label="내보내기 프리셋"></div>
+        </div>
+        <div class="pbody">
+        <div class="grid2 top">
+        <div class="col">
+      <fieldset class="box">
+        <legend>크기</legend>
+        <div class="formrow"><label class="muted" for="xEdge">긴 변</label>
+          <div class="row nowrap"><input id="xEdge" class="in mono w120" type="number" min="0" max="20000" step="10"><span class="muted">px · 0 = 원본 크기</span></div></div>
+        <div class="formrow"><span></span><label class="chk"><input type="checkbox" id="xNoUp" checked> 원본보다 크게 확대하지 않기</label></div>
+      </fieldset>
+      <fieldset class="box">
+        <legend>저장</legend>
+        <div class="formrow"><label class="muted" for="xSuffix">파일명 접미사</label><input id="xSuffix" class="in w160 mono" value="_web"></div>
+        <div class="formrow"><label class="muted" for="xOut">저장 위치</label><div class="row nowrap"><input id="xOut" class="in" placeholder="저장 폴더"><button class="btn sm" type="button" id="xPick">찾기</button></div></div>
+      </fieldset>
+        </div>
+        <div class="col">
+      <fieldset class="box">
+        <legend>형식 · 메타데이터</legend>
+        <div class="formrow"><label class="muted" for="xFmt">파일 형식</label><select id="xFmt" class="in w160"></select></div>
+        <div class="formrow"><label class="muted" for="xQ">품질</label><div class="row nowrap"><input type="range" id="xQ" min="50" max="100" value="85"><span id="xQv" class="mono">85</span></div></div>
+        <div class="formrow"><span></span><label class="chk"><input type="checkbox" id="xMeta" checked> EXIF 유지 (ExifTool로 원본 정보 복사)</label></div>
+        <div class="formrow"><span></span><label class="chk"><input type="checkbox" id="xAdj" checked> 사진별 보정 적용 (3단계)</label></div>
+      </fieldset>
+        </div>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <aside class="insp">
+    <div class="insp-body pt">
+      <p class="lab">예상 결과</p>
+      <pre id="xSummary" class="summary"></pre>
+      <p class="muted small">카페 업로드 용량 제한은 API 테스트 후 프리셋에 반영합니다.</p>
+      <div id="xResult" class="result" hidden></div>
+    </div>
+    <div class="insp-foot">
+      <div id="prog3" class="prog" hidden>
+        <div class="bar"><div></div></div>
+        <p class="small ptext"></p>
+        <button class="btn sm" type="button" id="stop3">중지</button>
+      </div>
+      <button class="btn pri" type="button" id="xGo" disabled>내보내기</button>
+      <button class="btn" type="button" id="xOpen" disabled>저장 폴더 열기</button>
+      <button class="btn pro" type="button" data-go="4">다음: 업로드<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </div>
+  </aside>
+</section>
+
+<!-- ============================================================ 5 업로드 -->
+<section class="page" id="page4" hidden>
+  <aside class="side">
+    <div class="row"><h2 class="lab nomargin">보낼 곳</h2><span class="grow"></span>
+      <div class="menuwrap"><button class="btn sm" type="button" id="addDest" aria-haspopup="menu">+ 보낼 곳 추가</button>
+        <div class="menu" id="addMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-add="naver">네이버 카페 게시판…</button>
+          <button type="button" role="menuitem" data-add="gdrive">Google Drive 폴더…</button>
+          <button type="button" role="menuitem" data-add="dropbox">Dropbox 폴더…</button>
+        </div></div></div>
+    <div id="addBoard" class="box" hidden>
+      <p class="strong">네이버 카페 게시판 추가</p>
+      <p class="muted small">브라우저에서 글을 올릴 게시판을 열고, 주소창의 주소를 복사해 붙여넣으세요.</p>
+      <input id="bUrl" class="in" placeholder="https://cafe.naver.com/...">
+      <p id="bParse" class="small"></p>
+      <input id="bAlias" class="in" placeholder="표시 이름 (예: 필름카페 · 흑백 게시판)">
+      <input id="bHead" class="in" placeholder="말머리 번호 (선택)">
+      <div class="grid2"><button class="btn sm" type="button" data-cancel-add>취소</button><button class="btn sm pri" type="button" id="bSave" disabled>저장</button></div>
+    </div>
+    <div id="addCloud" class="box" hidden>
+      <p class="strong" id="cTitle"></p>
+      <p class="muted small" id="cNote"></p>
+      <input id="cName" class="in" placeholder="표시 이름 (예: 필름 스캔 백업)">
+      <label class="lab" for="cPath">올릴 위치 (나중에 바꿀 수 있어요)</label>
+      <input id="cPath" class="in mono">
+      <div class="grid2"><button class="btn sm" type="button" data-cancel-add>취소</button><button class="btn sm pri" type="button" id="cSave">저장</button></div>
+    </div>
+    <div class="dests" id="dests" role="listbox" aria-label="보낼 곳"></div>
+    <div class="grid2"><button class="btn sm" type="button" id="dOpen">열기</button><button class="btn sm" type="button" id="dDel">삭제</button></div>
+    <hr>
+    <h2 class="lab nomargin">연결된 계정</h2>
+    <div id="accounts"></div>
+    <button type="button" class="link left" id="keyBtn">고급: 내 네이버 앱 키 사용…</button>
+  </aside>
+  <main class="main">
+    <section>
+      <div class="row">
+        <div class="grow"><h1 class="title" id="upTitle">카페 게시물 작성</h1><p class="muted small nomargin" id="upTarget"></p></div>
+        <div class="seg" role="group" aria-label="보기" id="upViewSeg">
+          <button type="button" data-v="edit" aria-pressed="true">편집</button>
+          <button type="button" data-v="preview" aria-pressed="false">미리보기</button>
+        </div>
+      </div>
+      <div id="cafeEdit">
+        <div class="formrow"><label class="muted" for="uSubject">제목</label><input id="uSubject" class="in"></div>
+        <div class="formrow"><label class="muted" for="uIntro">머리말</label><textarea id="uIntro" class="in" rows="3" placeholder="머리말 (예: 4월에 찍은 Ektar 100 한 롤입니다.)"></textarea></div>
+        <div class="row"><label class="chk"><input type="checkbox" id="uCaps" checked> 사진마다 EXIF 설명 넣기</label>
+          <label class="chk"><input type="checkbox" id="uOutro" checked> 맺음말에 '필름 · 카메라 · 렌즈' 요약</label></div>
+      </div>
+      <div id="cafePreview" class="cafepv" hidden></div>
+      <div id="cloudEdit" hidden>
+        <label class="lab" for="uPath">올릴 위치</label>
+        <input id="uPath" class="in mono">
+        <div class="row"><span class="muted small">항목 넣기</span>
+          <button class="chip" type="button" data-tok="year" data-ko="연도">+ 연도</button>
+          <button class="chip" type="button" data-tok="month" data-ko="월">+ 월</button>
+          <button class="chip" type="button" data-tok="date" data-ko="촬영일">+ 촬영일</button>
+          <button class="chip" type="button" data-tok="film" data-ko="필름">+ 필름</button>
+          <button class="chip" type="button" data-tok="camera" data-ko="카메라">+ 카메라</button></div>
+        <p id="uPathPv" class="accent small mono"></p>
+        <div class="grid2 top">
+          <div><p class="lab">올릴 파일</p>
+            <label class="chk"><input type="radio" name="uWhat" value="web"> 내보낸 사진 (4단계 결과)</label>
+            <label class="chk"><input type="radio" name="uWhat" value="orig"> 원본 (EXIF 포함, 크기 그대로)</label>
+            <label class="chk"><input type="radio" name="uWhat" value="both"> 둘 다 (원본은 original 폴더에)</label></div>
+          <div><p class="lab">같은 이름이 있으면</p>
+            <label class="chk"><input type="radio" name="uDup" value="skip"> 건너뛰기 (이어 올리기)</label>
+            <label class="chk"><input type="radio" name="uDup" value="rename"> 이름 뒤에 번호 붙이기</label>
+            <label class="chk"><input type="radio" name="uDup" value="overwrite"> 덮어쓰기</label></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="uShare"> 올린 뒤 보기 전용 공유 링크 만들기</label>
+        <label class="chk"><input type="checkbox" id="uSide"> 보정 값 파일(.stillplus.json) 함께 올리기</label>
+      </div>
+      <div class="row"><h2 class="title sm" id="imgTitle">사진 순서</h2><span class="grow"></span><span class="muted small" id="imgHint">끌어서 순서 변경 · Delete 키로 빼기</span></div>
+      <ol class="imglist" id="imgList" aria-label="올릴 사진"></ol>
+    </section>
+  </main>
+  <aside class="insp">
+    <div class="insp-body pt">
+      <p class="lab">보내기 전 확인</p>
+      <div id="checks" class="checks"></div>
+      <div id="cafeOpts">
+        <p class="lab">공개 범위</p>
+        <label class="chk"><input type="radio" name="uOpen" value="member" checked> 멤버 공개 (카페 기본)</label>
+        <label class="chk"><input type="radio" name="uOpen" value="all"> 전체 공개</label>
+        <p class="lab">사진이 많을 때</p>
+        <label class="chk"><input type="checkbox" id="uSplit"> 나눠 올리기</label>
+        <div class="row nowrap"><input id="uSplitN" class="in mono w80" type="number" min="1" max="50" value="10" disabled><span class="muted small">장씩, 제목 끝에 (1/2) 표시</span></div>
+      </div>
+      <p class="lab">한 번에 여러 곳</p>
+      <label class="chk"><input type="checkbox" id="uMulti"> 다른 보낼 곳에도 같이 올리기</label>
+      <div id="others" class="others" hidden></div>
+      <div id="upResult" class="result" hidden></div>
+    </div>
+    <div class="insp-foot">
+      <button class="btn" type="button" id="uPvBtn">미리보기</button>
+      <button class="btn pri" type="button" id="postBtn" disabled>게시물 등록</button>
+      <p id="upFoot" class="muted small nomargin"></p>
+    </div>
+  </aside>
+</section>
+</div>
+
+<footer class="statusbar" id="statusBar" role="status"></footer>
+
+<!-- ============================================================ 창 -->
+<dialog id="saveDlg" class="save" aria-labelledby="svTitle">
+  <div class="savehead"><div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg></div>
+    <div class="grow"><h2 id="svTitle"></h2><p id="svSub" class="muted small nomargin"></p></div>
+    <button class="icbtn" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="svstats" id="svStats"></div>
+  <div class="svcols">
+    <div class="svbox"><p class="lab" id="svLTitle"></p><div id="svLeft"></div></div>
+    <div class="svbox"><p class="lab" id="svRTitle"></p><pre class="tree" id="svRight"></pre></div>
+  </div>
+  <p class="svwarn" id="svWarn"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span id="svWarnText"></span></p>
+  <div class="svfoot"><label class="chk sw"><input type="checkbox" id="svSkip"> 다음부터 묻지 않기</label><span class="grow"></span>
+    <button class="btn" type="button" id="svNo">취소</button><button class="btn pri" type="button" id="svYes"></button></div>
+</dialog>
+
+<dialog id="askDlg">
+  <form method="dialog">
+    <h2 id="askTitle">확인</h2>
+    <p id="askText" class="pre"></p>
+    <input id="askInput" class="in" hidden>
+    <div class="row end"><button class="btn" value="cancel" id="askNo" formnovalidate>취소</button><button class="btn pri" value="ok" id="askYes">확인</button></div>
+  </form>
+</dialog>
+
+<dialog id="editDlg" class="edit" aria-labelledby="editTitle">
+  <div class="edithead"><h2 id="editTitle">선택한 사진 값 고치기</h2><span class="faint" id="editN"></span><span class="grow"></span>
+    <button class="icbtn" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="editwrap">
+    <aside class="editlist"><p class="faint small" data-mac-ctrl>클릭하면 그 사진만, Ctrl 을 누르고 클릭하면 여러 장</p><div id="editList" role="listbox" aria-label="사진" aria-multiselectable="true"></div></aside>
+    <div class="editmid" id="editMid"></div>
+    <div class="editside" id="editSide"></div>
+  </div>
+  <div class="editfoot"><span class="muted small grow">비우면 롤 값을 써요. 여러 장을 골랐다면 입력한 값이 모두에 들어가요. 실제 파일에는 'EXIF 쓰기' 때 기록돼요.</span>
+    <button class="btn pri" type="button" data-close>완료</button></div>
+</dialog>
+
+<dialog id="histDlg" class="hist6" aria-labelledby="histTitle">
+  <div class="dhead"><div class="grow"><h2 id="histTitle">작업 기록</h2><p class="muted small nomargin" id="histSub"></p></div>
+    <button class="icbtn" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="dbody">
+    <ol id="histList" class="hist"></ol>
+    <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>아래 작업은 위 작업을 먼저 되돌려야 되돌릴 수 있어요. EXIF 쓰기 때 백업을 켰다면 원본은 _original 폴더에 남아 있어요.</span></p>
+  </div>
+  <div class="dfoot"><div class="grow hnext"><span class="faint small">되돌리면</span><span id="histNext"></span></div>
+    <button class="btn" type="button" data-close>닫기</button>
+    <button class="btn pri" type="button" id="undoBtn"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>마지막 작업 되돌리기</button></div>
+</dialog>
+
+<dialog id="proDlg">
+  <h2 id="proTitle"></h2>
+  <p class="muted">불러오기 · EXIF · 파일명 · 보정 · 내보내기는 계속 무료예요. Pro에는 네거 변환, 업로드, 동기화, 촬영 메모 맞추기가 들어 있어요.</p>
+  <div class="row nowrap"><input id="proKey" class="in mono" placeholder="STPL-XXXX-XXXX-XXXX-XXXX"><button class="btn" type="button" id="proAct">활성화</button></div>
+  <p id="proMsg" class="muted small"></p>
+  <div class="row"><button class="btn pri" type="button" id="proTrial"></button><span class="grow"></span><button class="btn" type="button" data-close>닫기</button></div>
+</dialog>
+
+<dialog id="setDlg" class="settings">
+  <div class="setwrap">
+    <nav class="setnav">
+      <h2>설정</h2>
+      <button type="button" data-sp="general" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>일반</button>
+      <button type="button" class="pro" data-sp="account" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-badge-check"/></svg>계정 · 구독</button>
+      <button type="button" class="pro" data-sp="sync" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>동기화 <span class="protag">Pro</span></button>
+      <button type="button" class="pro" data-sp="services" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>연결된 서비스 <span class="protag">Pro</span></button>
+      <button type="button" data-sp="advanced" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>고급</button>
+      <span class="grow"></span>
+      <span class="muted small" id="setVer"></span>
+    </nav>
+    <div class="setmain">
+    <button class="icbtn setx" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="setbody">
+      <div data-page="general">
+        <h2>일반</h2>
+        <div class="formrow"><label class="muted" for="sLang">언어</label><select id="sLang" class="in w240"></select></div>
+        <div class="formrow"><label class="muted" for="sTheme">화면 테마</label><select id="sTheme" class="in w240"></select></div>
+        <div class="formrow"><label class="muted" for="sFz">글자 크기</label><select id="sFz" class="in w240"></select></div>
+        <div class="formrow"><label class="muted" for="sArtist">작가 / 저작권</label><input id="sArtist" class="in" placeholder="예: JH Kim" title="EXIF 쓰기 때 모든 사진의 작가(Artist) · 저작권(Copyright)에 기록돼요"></div>
+        <div class="formrow"><span></span><label class="chk sw"><input type="checkbox" id="sReopen"> 시작할 때 마지막 폴더 자동으로 열기</label></div>
+        <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>언어를 바꾸면 앱을 다시 시작해야 해요.</span></p>
+        <h3 class="sethead">업데이트</h3>
+        <div class="formrow"><span></span><label class="chk sw"><input type="checkbox" id="sUpdAuto"> 새 버전이 나왔는지 자동으로 확인</label></div>
+        <div class="formrow"><span></span><div class="row nowrap updrow"><span id="sUpdLine" class="small"></span><span class="grow"></span><button class="btn sm" type="button" id="sUpdBtn">지금 확인</button></div></div>
+        <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>확인할 때는 버전 정보 파일(update.json) 하나만 받아요. 사진 · 폴더 · PC 이름은 보내지 않아요.</span></p>
+      </div>
+      <div data-page="account" hidden>
+        <h2>계정 · 구독</h2>
+        <div id="planBox" class="plan"></div>
+        <div class="row nowrap"><label class="muted" for="sKey">라이선스 키</label><input id="sKey" class="in mono" placeholder="STPL-XXXX-XXXX-XXXX-XXXX"><button class="btn pri" type="button" id="sAct">활성화</button></div>
+        <p id="sKeyMsg" class="muted small"></p>
+        <div class="row"><button class="btn" type="button" id="sTrial"></button><button class="btn" type="button" id="sOff">이 PC에서 해제</button></div>
+        <p class="muted small" id="sProNote"></p>
+      </div>
+      <div data-page="sync" hidden>
+        <h2>동기화 <svg class="crown big" viewBox="0 0 16 16" role="img" aria-label="Pro"><path d="M1.5 12V4.8L5.2 8.2 8 2.6 10.8 8.2 14.5 4.8V12Z"/><rect x="1.5" y="13" width="13" height="1.8" rx="0.6"/></svg></h2>
+        <p class="muted">프리셋 · 내 조합 · 보낼 곳 목록 · 보정/내보내기 프리셋 · 촬영 메모를 여러 PC에서 똑같이 쓰는 기능이에요. 동기화 서버를 준비하고 있어요. 지금은 [고급 › 프리셋 내보내기 / 가져오기]로 옮길 수 있어요.</p>
+        <p class="accent">준비 중</p>
+      </div>
+      <div data-page="services" hidden>
+        <h2>연결된 서비스 <svg class="crown big" viewBox="0 0 16 16" role="img" aria-label="Pro"><path d="M1.5 12V4.8L5.2 8.2 8 2.6 10.8 8.2 14.5 4.8V12Z"/><rect x="1.5" y="13" width="13" height="1.8" rx="0.6"/></svg></h2>
+        <p class="muted">5단계 업로드에서 쓰는 계정이에요. 로그인 정보는 이 PC에만 저장돼요.</p>
+        <div id="svcRows"></div>
+      </div>
+      <div data-page="advanced" hidden>
+        <h2>고급</h2>
+        <div class="formrow"><span class="muted">ExifTool</span><span id="sExif"></span></div>
+        <div class="formrow"><span class="muted">설정 폴더</span><div><button class="btn sm" type="button" id="sCfg">설정 폴더 열기</button></div></div>
+        <div class="formrow pro"><span class="muted">네이버 앱 키</span><div><button class="btn sm" type="button" id="sNaverKey">내 네이버 앱 키 사용…</button></div></div>
+        <div class="formrow"><span class="muted">프리셋</span><div class="row"><button class="btn sm" type="button" id="sPresets">프리셋 관리…</button></div></div>
+        <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>프리셋 관리에서 내보내기 / 가져오기로 다른 PC에 옮길 수 있어요.</span></p>
+      </div>
+    </div>
+    <div class="dfoot"><span class="ok small savedok"><svg class="ic sm" aria-hidden="true"><use href="#i-check"/></svg>바뀐 설정은 바로 저장돼요</span><span class="grow"></span>
+      <button class="btn" type="button" data-close>닫기</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="helpDlg" class="settings help" aria-labelledby="helpTitle">
+  <div class="setwrap">
+    <nav class="setnav" id="helpNav">
+      <h2 id="helpTitle">도움말</h2>
+      <button type="button" data-hp="start" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>시작하기</button>
+      <button type="button" data-hp="steps" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg>단계별 사용법</button>
+      <button type="button" data-hp="keys" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>단축키</button>
+      <button type="button" data-hp="files" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>파일 · 백업</button>
+      <button type="button" data-hp="trouble" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg>문제 해결</button>
+      <button type="button" data-hp="privacy" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-badge-check"/></svg>개인정보</button>
+    </nav>
+    <div class="setmain">
+    <button class="icbtn setx" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="setbody helpbody">
+
+      <div data-help="start">
+        <h2>Still+는 이렇게 써요</h2>
+        <p class="muted">스캔한 필름 한 롤(폴더 하나)을 열고, 위쪽 네 단계를 차례로 지나면 돼요.</p>
+        <ol class="helpsteps">
+          <li><b>폴더 열기 · EXIF</b><span>홈에서 스캔 폴더를 열고, 오른쪽 '롤 전체'에 카메라 · 렌즈 · 필름 · 촬영일을 넣은 뒤 [EXIF 쓰기]를 눌러요.</span></li>
+          <li><b>파일명 · 폴더</b><span>파일명 템플릿을 고르고, 연 · 월 폴더로 정리할지 정한 뒤 [이름 바꾸고 정리]를 눌러요.</span></li>
+          <li><b>보정</b><span>수평 · 회전 · 톤 커브 · 색을 맞춰요. 값은 따로 저장되고 원본은 그대로예요.</span></li>
+          <li><b>내보내기</b><span>크기와 형식을 골라 새 파일로 저장해요. 보정은 이때 적용돼요.</span></li>
+        </ol>
+        <button class="link left" type="button" data-hp-go="steps">단계별로 자세히 ›</button>
+        <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>사진을 고르는 건 '어느 사진을 고칠지'만 뜻해요. 이번 작업에서 뺄 사진은 [제외]로 표시하세요.</span></p>
+        <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>파일을 바꾸기 전에는 늘 몇 장이 어떻게 바뀌는지 보여 주고 물어봐요. 한 작업은 작업 기록에서 되돌릴 수 있어요.</span></p>
+      </div>
+
+      <div data-help="steps" hidden>
+        <h2>단계별 사용법</h2>
+        <h3 id="hs0">1 · 폴더 열기 · EXIF</h3>
+        <ul class="helplist">
+          <li>'롤 전체' 값은 제외하지 않은 모든 사진에 들어가요.</li>
+          <li>사진마다 다른 값(제목 · 등급 · 조리개 · 셔터 · 촬영 일시)은 사진을 골라 [값 고치기]를 누르거나 사진을 두 번 클릭해요.</li>
+          <li>자주 쓰는 카메라 · 렌즈 · 필름은 프리셋으로, 함께 쓰는 묶음은 '내 조합'으로 저장해요.</li>
+          <li>[원본 백업 후 쓰기]를 켜면 바꾸기 전 원본을 _original 폴더에 남겨요.</li>
+          <li>설정 › 일반의 '작가 / 저작권'은 모든 사진에 함께 들어가요.</li>
+        </ul>
+        <h3 id="hs1">2 · 파일명 · 폴더</h3>
+        <ul class="helplist">
+          <li>템플릿 항목을 끌어서 순서를 바꿔요. 항목은 촬영일 · 프레임 · 제목 · 필름 · 카메라 · 렌즈 · 원래 이름이에요.</li>
+          <li>'프레임'은 필름의 실제 컷 번호예요. 사진을 제외해도 다른 사진의 번호는 그대로예요.</li>
+          <li>결과 이름이 겹치거나 그 자리에 이미 파일이 있으면 버튼이 막혀요. 목록에 표시된 줄을 확인하세요.</li>
+          <li>폴더 정리는 옮기기와 복사 중에 골라요. 복사하면 원본은 이름도 위치도 그대로예요.</li>
+        </ul>
+        <h3 id="hs2">3 · 보정</h3>
+        <ul class="helplist">
+          <li>수평(자동 · 미세 조정 · 격자), 90° 회전 · 좌우 반전, 톤 커브(자동 레벨 · 스포이트), 색온도 · 채도를 맞춰요.</li>
+          <li>구역마다 켜고 끄는 스위치가 있어요. 끄면 값은 남겨 두고 미리보기와 내보내기에서만 빠져요.</li>
+          <li>보정 값은 사진 폴더의 .stillplus.json 에 저장돼요. 원본 사진은 바뀌지 않아요.</li>
+        </ul>
+        <h3 id="hs3">4 · 내보내기</h3>
+        <ul class="helplist">
+          <li>긴 변 크기 · 형식(JPEG · PNG · TIFF · WebP) · 품질을 고르고 저장 폴더를 정해요.</li>
+          <li>EXIF 유지와 보정 적용을 켜고 끌 수 있어요. 원본은 그대로 두고 새 파일을 만들어요.</li>
+        </ul>
+      </div>
+
+      <div data-help="keys" hidden>
+        <h2>단축키</h2>
+        <table class="plain helpkeys">
+          <tr class="hk"><th colspan="2">어느 화면에서나</th></tr>
+          <tr><td><kbd>F1</kbd></td><td>도움말</td></tr>
+          <tr><td><kbd>Ctrl+O</kbd></td><td>폴더 열기</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>창 닫기</td></tr>
+          <tr class="hk"><th colspan="2">1 · EXIF</th></tr>
+          <tr><td><kbd>Ctrl+A</kbd></td><td>사진 모두 고르기</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>고른 사진 풀기</td></tr>
+          <tr><td><kbd>Ctrl+클릭</kbd> · <kbd>Shift+클릭</kbd></td><td>여러 장 고르기</td></tr>
+          <tr><td>두 번 클릭</td><td>그 사진 값 고치기</td></tr>
+          <tr class="hk"><th colspan="2">2 · 파일명 · 폴더</th></tr>
+          <tr><td><kbd>Alt+←</kbd> · <kbd>Alt+→</kbd></td><td>템플릿 항목 순서 바꾸기</td></tr>
+          <tr><td><kbd>Delete</kbd></td><td>템플릿 항목 빼기</td></tr>
+          <tr><td><kbd>Ctrl+클릭</kbd> · <kbd>Shift+클릭</kbd></td><td>여러 줄 고르기</td></tr>
+          <tr class="hk"><th colspan="2">3 · 보정</th></tr>
+          <tr><td><kbd>←</kbd> · <kbd>→</kbd></td><td>이전 · 다음 사진</td></tr>
+          <tr><td><kbd>Delete</kbd></td><td>고른 커브 점 지우기 (점을 두 번 클릭해도)</td></tr>
+        </table>
+        <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>Mac 에서는 Ctrl 대신 ⌘ 를 눌러요.</span></p>
+      </div>
+
+      <div data-help="files" hidden>
+        <h2>파일 · 백업</h2>
+        <h3>사진 폴더에 생기는 것</h3>
+        <ul class="helplist">
+          <li>.stillplus.json — 보정 값과 작업 기록. 지우면 보정 값과 되돌리기 기록이 사라져요.</li>
+          <li>_original — EXIF 를 쓸 때 [원본 백업 후 쓰기]를 켰으면 바꾸기 전 원본이 여기 남아요.</li>
+        </ul>
+        <h3>되돌리기</h3>
+        <p>상단 바의 작업 기록(시계 아이콘)에서 마지막 작업부터 되돌려요. 기록은 롤 폴더에 남아 앱을 다시 켜도 이어져요.</p>
+        <h3>설정 폴더</h3>
+        <p>프리셋 · 최근 폴더 · 설정이 이 PC 의 설정 폴더에 있어요. 다른 PC 로 옮기려면 설정 › 고급 › 프리셋 관리에서 내보내기 / 가져오기를 써요.</p>
+        <div class="row nowrap"><code class="helppath" id="helpCfgPath"></code><button class="btn sm" type="button" id="helpCfgOpen">폴더 열기</button></div>
+        <h3>예전 SeoulStill 에서 옮겨 오기</h3>
+        <p>예전 이름(SeoulStill)의 설정과 사진 폴더의 .seoulstill.json 은 저절로 읽어 와요. 보정을 저장하면 새 이름(.stillplus.json)으로 바뀌어요. 예전 설정 폴더는 지우지 않고 남겨 둬요.</p>
+      </div>
+
+      <div data-help="trouble" hidden>
+        <h2>문제 해결</h2>
+        <details><summary>EXIF 를 읽거나 쓸 수 없어요</summary><p>EXIF 도구(ExifTool)를 찾지 못한 경우예요. 정보 › 구성 요소에서 ExifTool 줄을 확인하세요. 내려받은 압축 파일은 모두 푼 다음 그 폴더에서 실행해 주세요.</p></details>
+        <details><summary>[이름 바꾸고 정리] 버튼이 눌리지 않아요</summary><p>결과 이름이 서로 겹치거나 대상 폴더에 같은 이름의 파일이 있어요. 목록에 표시된 줄을 보고 템플릿이나 대상 폴더를 바꾸세요.</p></details>
+        <details><summary>'날짜가 없어 그대로 둬요'라고 나와요</summary><p>EXIF 촬영일도 1단계 롤 촬영일도 없는 사진이에요. 1단계 '롤 전체'에 촬영일을 넣으면 정리돼요.</p></details>
+        <details><summary>한 작업을 되돌리고 싶어요</summary><p>상단 바 작업 기록에서 [마지막 작업 되돌리기]를 눌러요. 아래쪽 작업은 위쪽 작업을 먼저 되돌려야 되돌릴 수 있어요.</p></details>
+        <details><summary>켜자마자 'Still+를 시작하지 못했어요'라고 나와요 (Windows)</summary><p>내려받은 압축 파일에 Windows 가 붙인 '인터넷에서 받음' 표시 때문일 수 있어요. 압축 파일을 오른쪽 클릭 › 속성 › [차단 해제]를 체크하고 확인한 뒤, 다시 풀어서 실행해 주세요. 그래도 안 되면 창에 나온 기록 파일(stillplus.log)을 보내 주세요.</p></details>
+        <details><summary>처음 실행할 때 Windows 가 경고를 띄워요</summary><p>Still+는 아직 코드 서명 인증서가 없어서 'Windows의 PC 보호' 창이 떠요. [추가 정보] → [실행]을 누르세요.</p></details>
+        <details><summary>Mac 에서 '열 수 없습니다'라고 나와요</summary><p>시스템 설정 › 개인정보 보호 및 보안 아래쪽의 [그래도 열기]를 누르세요. 처음 한 번만 하면 돼요.</p></details>
+        <details><summary>업데이트 확인이 '확인하지 못했어요'로 나와요</summary><p>인터넷 연결이나 회사 방화벽을 확인하세요. 새 버전은 릴리스 페이지에서 직접 받을 수도 있어요.</p><button class="link left" type="button" id="helpReleases">릴리스 페이지 열기 ›</button></details>
+        <details><summary>화면 글자가 작아요</summary><p>설정 › 일반 › 글자 크기에서 '크게'나 '아주 크게'를 골라요.</p></details>
+        <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>문의할 때는 아래 [정보 복사]로 복사한 내용을 붙여 주세요.</span></p>
+      </div>
+
+      <div data-help="privacy" hidden>
+        <h2>Still+는 사진을 어디로도 보내지 않아요</h2>
+        <h3>사진은 내 PC 에만</h3>
+        <p>사진 · 보정 값 · 작업 기록은 사진 폴더와 이 PC 의 설정 폴더에만 저장돼요. Still+를 만든 뮤플러스를 포함해 누구에게도 보내지 않아요.</p>
+        <h3>인터넷 연결은 업데이트 확인 하나뿐</h3>
+        <p>업데이트 확인은 버전 정보 파일(update.json) 요청 하나만 보내고 사진 · 폴더 · PC 이름은 보내지 않아요. 요청을 받는 서버(지금은 GitHub)는 여느 웹 사이트처럼 접속 기록(IP 주소 · 시각 · Still+ 버전)을 남길 수 있어요.</p>
+        <button class="link left" type="button" id="helpUpdOff">설정 › 일반에서 자동 확인 끄기 ›</button>
+        <h3>광고 · 사용 통계 · 오류 자동 보고 없음</h3>
+        <p>어떤 기능을 썼는지 세지 않고, 오류가 나도 저절로 보내지 않아요. [정보 복사]에는 버전 · 운영체제 · ExifTool 상태 · 설정 폴더 경로가 들어가요. 보내기 전에 붙여 넣은 내용을 볼 수 있어요.</p>
+        <h3>이 PC 에 남는 것</h3>
+        <ul class="helplist">
+          <li>설정: <code id="helpPrivCfg"></code></li>
+          <li>실행 기록: <code id="helpPrivLog"></code> (켤 때마다 새로 써요)</li>
+        </ul>
+        <h3>모두 지우려면</h3>
+        <p>앱 폴더(Mac 은 응용 프로그램의 Still+)를 지운 뒤 위 설정 폴더도 지우세요. 사진 폴더의 .stillplus.json 과 _original 은 사진과 함께 남아요.</p>
+      </div>
+
+    </div>
+    <div class="dfoot helpfoot"><span class="muted small">찾는 내용이 없으면 알려 주세요</span><button class="link small" type="button" id="helpMail"></button>
+      <span class="grow"></span><span class="ok small" id="helpMsg"></span>
+      <button class="btn ghost sm" type="button" id="helpCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>정보 복사</button>
+      <button class="btn" type="button" data-close>닫기</button></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="aboutDlg" class="about6" aria-labelledby="abName">
+  <div class="dhead abhead">
+    <div class="abicon"><img src="/static/icon.png" alt="" width="52" height="52"></div>
+    <div class="grow"><h2 id="abName">Still+</h2><p class="abver nomargin" id="abVer"></p><p class="nomargin small" id="abUpd" hidden><button class="link" type="button" id="abUpdBtn"></button></p><p class="muted small nomargin" id="abTag"></p><p class="faint small nomargin abmeta" id="abMeta"></p></div>
+    <button class="icbtn" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="tabs6" role="group" aria-label="정보" id="abSeg">
+    <button type="button" data-ab="intro" aria-pressed="true">소개</button>
+    <button type="button" data-ab="status" aria-pressed="false">구성 요소</button>
+    <button type="button" data-ab="lic" aria-pressed="false">오픈소스 라이선스</button>
+  </div>
+  <div class="dbody abbody">
+    <div class="abbox" id="abIntro"></div>
+    <div class="abbox" id="abStatus" hidden></div>
+    <div class="abbox" id="abLic" hidden></div>
+    <p id="abMsg" class="ok small nomargin"></p>
+  </div>
+  <div class="dfoot">
+    <button class="btn ghost sm" type="button" id="abCopy" title="버전·환경 정보를 복사합니다. 문의할 때 붙여넣어 주세요."><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>문제 보고용 정보 복사</button>
+    <button class="btn ghost sm" type="button" id="abCfg"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>설정 폴더 열기</button>
+    <button class="btn ghost sm" type="button" id="abLicDir" title="포함된 오픈소스의 라이선스 전문 폴더를 엽니다"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg>라이선스 원문</button>
+    <button class="btn ghost sm" type="button" id="abEula"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>이용약관</button>
+    <span class="grow"></span>
+    <button class="btn" type="button" data-close>닫기</button>
+  </div>
+</dialog>
+
+<dialog id="updDlg" class="upd" aria-labelledby="updTitle">
+  <h2 id="updTitle"></h2>
+  <p class="muted small nomargin" id="updVer"></p>
+  <div class="updnotes"><p id="updNotes"></p><button class="link left small" type="button" id="updPage">바뀐 점 모두 보기 ›</button></div>
+  <p class="small" id="updHow"></p>
+  <div class="row"><button class="btn ghost" type="button" id="updSkip">이 버전 건너뛰기</button><span class="grow"></span>
+    <button class="btn" type="button" id="updLater">나중에</button><button class="btn pri" type="button" id="updGo">내려받기</button></div>
+</dialog>
+<div id="updToast" class="updtoast" role="status" hidden><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span id="updToastText"></span>
+  <button class="btn sm pri" type="button" id="updToastGo">보기</button><button class="icbtn sm" type="button" id="updToastX" aria-label="닫기"><svg class="ic sm" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+
+<dialog id="kitDlg">
+  <form method="dialog">
+    <h2>내 조합 저장</h2>
+    <label class="lab" for="kitName">조합 이름</label>
+    <input id="kitName" class="in" required>
+    <div class="row end"><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn pri" value="ok">저장</button></div>
+  </form>
+</dialog>
+
+<dialog id="keyDlg">
+  <h2>고급: 내 네이버 앱 키 사용</h2>
+  <p class="muted small" id="keyNote"></p>
+  <div class="formrow"><label class="muted" for="kId">Client ID</label><input id="kId" class="in mono"></div>
+  <div class="formrow"><label class="muted" for="kSec">Client Secret</label><input id="kSec" class="in mono" type="password"></div>
+  <div class="row end"><button class="btn" type="button" data-close>취소</button><button class="btn pri" type="button" id="kSave">저장</button></div>
+</dialog>
+
+<dialog id="presetDlg" class="big">
+  <h2>프리셋 관리</h2>
+  <p class="muted small">자주 쓰는 장비와 필름을 저장해 두면 EXIF 입력 화면에서 한 번에 고를 수 있습니다. '내 조합'은 카메라·렌즈·필름·작가를 한 번에 적용합니다.</p>
+  <div class="seg" role="tablist" id="prTabs"></div>
+  <div class="prwrap">
+    <div class="prleft">
+      <div class="prlist" id="prList" role="listbox"></div>
+      <div class="row nowrap">
+        <button class="btn sm" type="button" id="prAdd" title="새 프리셋">추가</button>
+        <button class="btn sm" type="button" id="prDup" title="선택한 프리셋 복사">복제</button>
+        <button class="btn sm" type="button" id="prDel" title="선택한 프리셋 삭제">삭제</button>
+        <button class="btn sm sq" type="button" id="prUp" title="위로"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+        <button class="btn sm sq" type="button" id="prDown" title="아래로"><svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg></button>
+      </div>
+    </div>
+    <div class="prright">
+      <p class="muted small">필수 입력<span class="req"> *</span> · 나머지는 비워 둬도 돼요</p>
+      <div id="prForm" class="prform"></div>
+      <p id="prWarn" class="bad small"></p>
+      <p class="lab">이 프리셋이 기록하는 EXIF</p>
+      <dl class="tags box" id="prTags"></dl>
+    </div>
+  </div>
+  <div class="row foot">
+    <button class="btn sm" type="button" id="prImport" title="다른 PC나 친구에게 받은 presets.json 합치기">가져오기…</button>
+    <button class="btn sm" type="button" id="prExport" title="현재 프리셋을 파일로 저장 (백업·공유용)">내보내기…</button>
+    <span id="prMsg" class="muted small"></span>
+    <span class="grow"></span>
+    <button class="btn" type="button" id="prCancel">취소</button>
+    <button class="btn pri" type="button" id="prSave">저장</button>
+  </div>
+</dialog>
+
+<dialog id="memoDlg" class="big">
+  <div class="row nowrap">
+    <div class="grow"><h2>촬영 메모 ↔ 컷 맞추기</h2><p id="mSummary" class="small nomargin"></p></div>
+    <div class="seg" role="group" id="mMethod">
+      <button type="button" data-m="order" aria-pressed="true">순서대로</button>
+      <button type="button" data-m="time" aria-pressed="false">촬영 시간 순</button>
+      <button type="button" data-m="manual" aria-pressed="false">직접 맞추기</button>
+    </div>
+  </div>
+  <div class="row nowrap"><p id="mHint" class="muted small grow"></p><span class="muted small">어긋남</span>
+    <button class="btn sm sq" type="button" id="mLeft" title="메모를 한 칸씩 밀어 첫 컷을 맞춰요"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><span id="mOff" class="mono w40 center">0</span>
+    <button class="btn sm sq" type="button" id="mRight" title="메모를 한 칸씩 밀어 첫 컷을 맞춰요"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+  <div class="tablebox mtable">
+    <table class="plain"><thead><tr><th>스캔 (파일 순서)</th><th>촬영 메모</th><th>위치 · 메모</th><th>상태</th></tr></thead><tbody id="mRows"></tbody></table>
+  </div>
+  <p id="mChipHint" class="muted small"></p>
+  <div class="chips mchips" id="mChips"></div>
+  <p id="mSource" class="muted small"></p>
+  <div class="row end"><button class="btn" type="button" data-close>취소</button><button class="btn pri" type="button" id="mOk"></button></div>
+</dialog>
+
+<dialog id="negDlg" class="full">
+  <div class="negwrap">
+    <aside class="negleft">
+      <h2>원본 스캔 고르기</h2>
+      <p class="muted small">스트립 스캔이나 카메라로 찍은 네거티브를 한 장씩 쓸 수 있는 사진으로 만들어요. 원본은 그대로 두고 결과는 _frames 폴더에 새로 만들어요.</p>
+      <div class="prlist grow" id="nList" role="listbox"></div>
+      <button class="btn sm" type="button" id="nFolder">스캔 폴더 열기…</button>
+      <button class="btn sm" type="button" id="nFiles">파일 추가…</button>
+    </aside>
+    <div class="negcenter">
+      <div class="row nowrap">
+        <div class="seg" role="group" id="nMode">
+          <button type="button" data-n="split" aria-pressed="true">프레임 나누기</button>
+          <button type="button" data-n="invert" aria-pressed="false">네거티브 반전</button>
+        </div>
+        <span class="grow"></span>
+        <div class="row nowrap" id="nSplitTools" title="+ / − 컷 수 바꾸기 · ◀ ▶ 컷 위치를 조금씩 옮기기">
+          <button class="btn sm" type="button" id="nAuto">자동으로 찾기</button>
+          <button class="btn sm sq" type="button" id="nPlus"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="btn sm sq" type="button" id="nMinus"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <button class="btn sm sq" type="button" id="nL"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button class="btn sm sq" type="button" id="nR"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <button class="btn sm" type="button" data-close>닫기</button>
+      </div>
+      <div class="negview" id="nSplitView"><div class="imgbox"><img id="nImg" alt=""><svg id="nBoxes" class="boxes"></svg></div></div>
+      <div class="negview pair" id="nInvView" hidden>
+        <div class="imgbox" id="nBeforeBox"><img id="nBefore" alt=""></div>
+        <div class="imgbox"><img id="nAfter" alt=""></div>
+      </div>
+      <p id="nInfo" class="muted small"></p>
+    </div>
+    <aside class="negright">
+      <div id="nSplitSet">
+        <label class="lab" for="nFmt">필름 포맷</label><select id="nFmt" class="in"></select>
+        <label class="lab" for="nInset">테두리 안쪽으로 자르기</label>
+        <div class="row nowrap"><input id="nInset" class="in mono w80" type="number" min="0" max="8" step="0.5" value="1.5"><span class="muted">%</span></div>
+        <label class="chk"><input type="checkbox" id="nSkip" checked> 빈 프레임(필름 끝) 건너뛰기</label>
+        <label class="lab" for="nName">새 파일 이름</label><input id="nName" class="in mono" value="{stem}_{n}" title="{stem} = 원본 파일 이름, {n} = 컷 번호">
+      </div>
+      <div id="nInvSet" hidden>
+        <label class="lab" for="nProfile">필름 프로파일</label><select id="nProfile" class="in"></select>
+        <p class="lab">필름 베이스 색 (오렌지 마스크)</p>
+        <div class="row nowrap"><span id="nSwatch" class="swatch"></span><span id="nBaseLab" class="muted grow">자동</span>
+          <button class="btn sm" type="button" id="nPick" aria-pressed="false" title="필름 바깥 테두리처럼 아무것도 찍히지 않은 곳을 클릭하세요.">스포이트</button><button class="btn sm" type="button" id="nAutoBase">자동</button></div>
+        <label class="lab" for="nExp">노출</label><input type="range" id="nExp" min="-20" max="20" value="0">
+        <label class="lab" for="nTemp">색온도</label><input type="range" id="nTemp" min="-50" max="50" value="0">
+        <label class="lab" for="nCon">대비</label><input type="range" id="nCon" min="0" max="4" value="2">
+        <label class="chk"><input type="checkbox" id="nSame" checked> 목록 전체에 같은 베이스 · 색 균형 적용</label>
+      </div>
+      <span class="grow"></span>
+      <p id="nResult" class="ok small"></p>
+      <button class="btn" type="button" id="nOpenLib" hidden>불러오기에서 열기<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+      <button class="btn pri" type="button" id="nRun"></button>
+      <button class="btn" type="button" id="nAll">목록 전체에 적용</button>
+      <p class="muted small">원본 파일은 바꾸지 않아요. 결과는 TIFF로 저장돼요.</p>
+    </aside>
+  </div>
+</dialog>
+
+<script src="/static/js/core.js"></script>
+<script src="/static/js/step1.js"></script>
+<script src="/static/js/step2.js"></script>
+<script src="/static/js/step3.js"></script>
+<script src="/static/js/step4.js"></script>
+<script src="/static/js/home.js"></script>
+<script src="/static/js/edit.js"></script>
+<script src="/static/js/dialogs.js"></script>
+<script src="/static/js/presets.js"></script>
+<!--PRO_SCRIPTS-->
+<script src="/static/js/update.js"></script>
+<script src="/static/js/help.js"></script>
+<script>App.start();</script>
+</body>
+</html>
