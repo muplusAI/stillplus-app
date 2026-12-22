@@ -46,12 +46,19 @@ jobs:
 
       - name: 인터넷에서 받은 것처럼 표시한 뒤 다시 점검 (Zone.Identifier)
         shell: pwsh
+        timeout-minutes: 5
         run: |
-          # 사용자가 zip 을 내려받아 풀면 파일마다 '인터넷에서 받음' 표시가 붙는다 — 그 상태에서도 뜨는지 확인
-          Get-ChildItem dist\StillPlus -Recurse -File | ForEach-Object {
+          # 사용자가 zip 을 내려받아 풀면 파일마다 '인터넷에서 받음' 표시가 붙는다 — 그 상태에서도 .NET 부품을 불러오는지 확인.
+          # exe 자체에 표시를 붙이면 서버에서 '보안 경고' 창이 떠 멈추므로 exe 를 뺀 파일(DLL 등)에만 붙이고, 셸을 거치지 않고 바로 실행한다.
+          Get-ChildItem dist\StillPlus -Recurse -File | Where-Object { $_.Name -ne 'StillPlus.exe' } | ForEach-Object {
             Set-Content -LiteralPath $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
           }
-          $p = Start-Process -FilePath dist\StillPlus\StillPlus.exe -ArgumentList '--selftest' -Wait -PassThru
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = (Resolve-Path dist\StillPlus\StillPlus.exe).Path
+          $psi.Arguments = '--selftest'
+          $psi.UseShellExecute = $false
+          $p = [System.Diagnostics.Process]::Start($psi)
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "자가 점검이 2분 안에 끝나지 않음 (인터넷 표시 상태)" }
           if ($p.ExitCode -ne 0) { throw "자가 점검 실패 (인터넷 표시 상태): $($p.ExitCode)" }
           Write-Host "[점검] 인터넷 표시 상태에서도 통과"
 
