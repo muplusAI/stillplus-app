@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .. import __app_name__, __contact__, __copyright__, __homepage__, __version__
-from ..core.models import FILM_KINDS, FORMATS, RollInfo, roll_to_tags
+from ..core.models import FILM_KINDS, FORMATS, RollInfo, roll_to_tags, tag_text
 from ..core.presets import KINDS, PresetStore, config_dir, parse
 from ..i18n import tr
 
@@ -23,8 +23,7 @@ SPECS = {
     "lenses": [
         ("name", tr("이름"), "text", None, tr("목록에 보이고, 사진 EXIF 의 렌즈 이름으로 기록돼요")),
         ("make", tr("제조사"), "text", None, tr("예: Nikon")),
-        ("focal_length", tr("초점거리 (mm)"), "float", None, tr("줌이면 가장 짧은 쪽")),
-        ("focal_max", tr("줌 최대 (mm)"), "float", None, tr("단렌즈는 비워 두세요")),
+        ("focal_length", tr("초점거리 (mm)"), "float", None, tr("줌 렌즈는 비워 두고, 사진별 초점거리는 표 보기에서 넣으세요")),
         ("max_aperture", tr("최대 개방 f/"), "float", None, tr("예: 1.4")),
         ("mount", tr("마운트"), "mount", None, tr("비우면 모든 카메라에 표시")),
         ("serial", tr("렌즈 시리얼"), "text", None, tr("선택 사항")),
@@ -43,8 +42,12 @@ SPECS = {
         ("iso", tr("노출 ISO (증감)"), "int", None, tr("박스 감도 그대로 쓰면 필름 ISO와 같게 두세요")),
     ],
 }
-REQUIRED = {"cameras": ["name"], "lenses": ["name", "focal_length"],
+REQUIRED = {"cameras": ["name"], "lenses": ["name"],
             "films": ["name", "iso", "kind"], "kits": ["name", "camera", "film"]}
+# 마운트 고르기 목록 — 이미 쓰고 있는 마운트가 먼저, 그 아래 이것들
+MOUNTS = ["Nikon F", "Canon FD", "Canon EF", "Leica M", "Leica L39", "Leica R", "Minolta SR", "Olympus OM", "Pentax K", "M42",
+          "Contax/Yashica", "Contax G", "Konica AR", "Hasselblad V", "Mamiya RB", "Mamiya RZ", "Mamiya 645", "Mamiya 7",
+          "Pentax 645", "Pentax 67", "Bronica SQ", "Bronica ETR"]
 TITLES = {"cameras": tr("카메라"), "lenses": tr("렌즈"), "films": tr("필름"), "kits": tr("내 조합")}
 NEW = {"cameras": tr("새 카메라"), "lenses": tr("새 렌즈"), "films": tr("새 필름"), "kits": tr("새 조합")}
 
@@ -90,7 +93,7 @@ class ToolsApi:
         return {"store": self.presets.to_dict(),
                 "specs": {k: [{"attr": a, "label": lab, "type": t, "opts": o, "tip": tip} for a, lab, t, o, tip in v]
                           for k, v in SPECS.items()},
-                "required": REQUIRED, "titles": TITLES, "new": NEW,
+                "required": REQUIRED, "titles": TITLES, "new": NEW, "mounts": MOUNTS,
                 "formats": [[k, v[0]] for k, v in FORMATS.items()],
                 "film_kinds": [[k, v] for k, v in FILM_KINDS.items()]}
 
@@ -113,7 +116,7 @@ class ToolsApi:
         else:
             roll.camera, roll.lens, roll.film = store.camera(x.camera), store.lens(x.lens), store.film(x.film)
             roll.exposure_iso = x.iso
-        return {"tags": [[k, str(v)] for k, v in roll_to_tags(roll).items()]}
+        return {"tags": [[k, tag_text(k, v)] for k, v in roll_to_tags(roll).items()]}
 
     def api_presets_save(self, req):
         self.presets.restore(req["store"])

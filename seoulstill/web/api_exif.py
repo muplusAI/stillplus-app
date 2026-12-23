@@ -10,7 +10,7 @@ from pathlib import Path
 from .. import i18n
 from ..core import history, rollstate, sidecar
 from ..core.library import human_size, scan_folder
-from ..core.models import FrameInfo, push_pull_text, roll_to_tags
+from ..core.models import FrameInfo, push_pull_text, roll_to_tags, tag_text
 from ..core.rollstate import differs, to_float
 from ..i18n import tr
 
@@ -389,7 +389,7 @@ class ExifApi:
                 return {"tags": []}
             r = min(req.get("row") or 0, len(self.frames) - 1)
             tags = self.tags_for(r, memo_desc=req.get("memo_desc", True))
-            return {"row": r, "tags": [[k, str(v)] for k, v in tags.items()]}
+            return {"row": r, "tags": [[k, tag_text(k, v)] for k, v in tags.items()]}
 
     # ------------------------------------------------------------ 쓰기 전 확인: 파일에 이미 있는 값이 무엇으로 바뀌는지
     def api_write_plan(self, req):

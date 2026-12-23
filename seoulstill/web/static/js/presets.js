@@ -34,6 +34,24 @@ const Presets = (() => {
     for (const id of ["prDup", "prDel", "prUp", "prDown"]) $(id).disabled = !items().length;
   }
   function mounts() { return [...new Set([...store.cameras, ...store.lenses].map((x) => x.mount).filter(Boolean))].sort(); }
+  // 마운트: 쓰고 있는 것 · 그 밖의 것 · 직접 입력
+  const NEW_MOUNT = "__new";
+  function mountSelect(cur) {
+    const w = el("select", "in"), used = mounts();
+    const add = (box, v, t) => { const o = el("option", "", t); o.value = v; box.append(o); };
+    const group = (name, list) => { if (!list.length) return; const g = el("optgroup"); g.label = name; list.forEach((m) => add(g, m, m)); w.append(g); };
+    add(w, "", T("(선택 안 함)"));
+    group(T("쓰고 있는 마운트"), used);
+    group(T("다른 마운트"), D.mounts.filter((m) => !used.includes(m)));
+    add(w, NEW_MOUNT, T("직접 입력…"));
+    w.value = cur; w._prev = cur;
+    return w;
+  }
+  async function newMount(s, w) {
+    const x = cur(); w.value = w._prev;
+    const v = await ask(T("카메라와 렌즈에 같은 이름을 쓰면 서로 맞는 렌즈만 골라 보여요."), { title: T("마운트 이름"), input: "", ok: T("확인") });
+    if (v && v.trim() && x === cur()) { x[s.attr] = v.trim(); renderList(); renderForm(); }
+  }
   function renderForm() {
     const f = $("prForm"); f.innerHTML = "";
     const x = cur();
@@ -46,12 +64,12 @@ const Presets = (() => {
       let w;
       if (s.type === "choice") { w = el("select", "in"); opt(w, [...(required ? [] : [["", T("(선택 안 함)")]]), ...(s.opts === "formats" ? D.formats : D.film_kinds)], x[s.attr] || ""); }
       else if (s.type.startsWith("ref:")) { w = el("select", "in"); opt(w, [["", T("(없음)")], ...store[s.type.slice(4)].map((y) => [y.name, y.name])], x[s.attr] || ""); }
-      else if (s.type === "mount") { w = el("input", "in"); w.setAttribute("list", "prMounts"); w.value = x[s.attr] || ""; w.placeholder = T("예: Nikon F"); }
+      else if (s.type === "mount") w = mountSelect(x[s.attr] || "");
       else if (s.type === "int") { w = el("input", "in mono"); w.type = "number"; w.min = kind === "kits" ? 0 : 1; w.max = 25600; w.value = x[s.attr] ?? ""; if (kind === "kits") w.placeholder = T("필름 박스 감도"); }
       else if (s.type === "float") { w = el("input", "in mono"); w.inputMode = "decimal"; w.value = x[s.attr] == null ? "" : +x[s.attr]; w.placeholder = T("비워 둘 수 있음"); }
       else { w = el("input", "in"); w.value = x[s.attr] || ""; }
       w.id = id; w.title = s.tip || "";
-      w.oninput = w.onchange = () => commit(s, w);
+      w.oninput = w.onchange = () => (s.type === "mount" && w.value === NEW_MOUNT ? newMount(s, w) : commit(s, w));
       if (s.attr === "name") w.onblur = commitName;
       if (required && empty(x[s.attr])) w.classList.add("missing");
       f.append(lab, w);
@@ -59,7 +77,6 @@ const Presets = (() => {
     reqd.forEach((s) => add(s, true));
     if (optl.length) f.append(el("p", "lab span2", T("선택 사항")));
     optl.forEach((s) => add(s, false));
-    const dl = el("datalist"); dl.id = "prMounts"; for (const m of mounts()) { const o = el("option"); o.value = m; dl.append(o); } f.append(dl);
     check(); tags();
   }
   function commit(s, w) {
@@ -70,6 +87,8 @@ const Presets = (() => {
     else v = String(v).trim();
     if (s.attr === "name" && !v) return;
     x[s.attr] = v;
+    if (s.attr === "focal_length") x.focal_max = null;       // 예전 '줌 최대' 칸의 값 — 초점거리를 고치면 같이 비운다
+    if (s.type === "mount") w._prev = v;
     w.classList.toggle("missing", req(kind).includes(s.attr) && empty(v));
     const b = $("prList").children[sel];
     if (b) { b.firstChild.textContent = x.name; const l = label(x); b.lastChild.textContent = l; b.lastChild.className = "small " + (l.startsWith("!") ? "bad" : "muted"); }

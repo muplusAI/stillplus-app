@@ -181,9 +181,6 @@
  "바디 시리얼": "Body serial",
  "선택 사항": "Optional",
  "초점거리 (mm)": "Focal length (mm)",
- "줌이면 가장 짧은 쪽": "For zooms, the short end",
- "줌 최대 (mm)": "Zoom max (mm)",
- "단렌즈는 비워 두세요": "Leave empty for primes",
  "최대 개방 f/": "Max aperture f/",
  "예: 1.4": "e.g. 1.4",
  "마운트": "Mount",
@@ -336,7 +333,6 @@
  "필수 항목 빠짐": "required fields missing",
  "왼쪽 [추가]로 프리셋을 만드세요.": "Create a preset with [Add] on the left.",
  "(없음)": "(none)",
- "예: Nikon F": "e.g. Nikon F",
  "필름 박스 감도": "Film box speed",
  "비워 둘 수 있음": "Can be left empty",
  "! 필수 항목을 채워 주세요: {0}": "! Please fill in the required fields: {0}",
@@ -1050,5 +1046,11 @@
  "예: Nikon": "e.g. Nikon",
  "목록에 보이고, 사진 EXIF 의 렌즈 이름으로 기록돼요": "Shown in lists and written to the photo EXIF as the lens name",
  "(선택 안 함)": "(Not set)",
- "사진에 기록되는 EXIF": "EXIF written to photos"
+ "사진에 기록되는 EXIF": "EXIF written to photos",
+ "줌 렌즈는 비워 두고, 사진별 초점거리는 표 보기에서 넣으세요": "Leave empty for zoom lenses and enter the focal length per photo in table view",
+ "쓰고 있는 마운트": "Mounts in use",
+ "다른 마운트": "Other mounts",
+ "직접 입력…": "Type a name…",
+ "카메라와 렌즈에 같은 이름을 쓰면 서로 맞는 렌즈만 골라 보여요.": "Use the same name for a camera and its lenses, and only matching lenses are offered.",
+ "마운트 이름": "Mount name"
 }

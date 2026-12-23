@@ -237,5 +237,14 @@ def roll_to_tags(roll: RollInfo, frame: FrameInfo | None = None) -> dict[str, ob
     return t
 
 
+def tag_text(key: str, value) -> str:
+    """화면에 보여 줄 태그 값. LensInfo 는 규격이 네 숫자(최소 · 최대 초점거리, 각각의 최대 개방)라 '50mm f/1.4' 로 풀어 보인다."""
+    if key != "LensInfo":
+        return str(value)
+    a, b, fa, fb = (str(value).split() + ["0"] * 4)[:4]
+    f = "" if fa == "0" else f" f/{fa}" + ("" if fb in (fa, "0") else f"-{fb}")
+    return a + ("" if b == a else f"-{b}") + "mm" + f
+
+
 def to_dict(obj) -> dict:
     return asdict(obj)

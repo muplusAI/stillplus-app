@@ -249,3 +249,16 @@ def test_camera_name_is_exif_model(fresh, roll):
     assert b.et.read([roll / "scan_001.jpg"])[0]["Model"] == "Leica M6"
     r = b.api_files_plan({"tokens": ["camera", "frame"], "sep": "-", "org": {"on": False}})
     assert r["rows"][0]["dst"] == "M6-01.jpg"               # 파일명은 전처럼 짧게
+
+
+def test_lens_needs_only_a_name(fresh):
+    from seoulstill.core.models import tag_text
+    b = fresh()
+    j = b.api_presets_get(None)
+    assert [s["attr"] for s in j["specs"]["lenses"]] == ["name", "make", "focal_length", "max_aperture", "mount", "serial"]
+    assert j["required"]["lenses"] == ["name"] and "Nikon F" in j["mounts"]
+    store = j["store"]
+    show = lambda item: dict(b.api_presets_tags({"kind": "lenses", "item": item, "store": store})["tags"])  # noqa: E731
+    assert show({"name": "Zoom 35-70"}) == {"LensModel": "Zoom 35-70"}
+    assert show(store["lenses"][0])["LensInfo"] == "50mm f/1.4"
+    assert tag_text("LensInfo", "28 85 2.8 4") == "28-85mm f/2.8-4" and tag_text("LensInfo", "50 50 0 0") == "50mm"
