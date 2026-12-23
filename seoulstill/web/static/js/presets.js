@@ -13,7 +13,7 @@ const Presets = (() => {
 
   function label(x) {
     let extra = "";
-    if (kind === "cameras") { const f = D.formats.find(([k]) => k === x.format); extra = [f ? f[1] : "", x.mount, x.fixed_lens ? T("렌즈 일체형") : ""].filter(Boolean).join(" · "); }
+    if (kind === "cameras") { const f = D.formats.find(([k]) => k === x.format); extra = [f ? f[1] : "", x.mount].filter(Boolean).join(" · "); }
     else if (kind === "lenses") { const fl = x.focal_length ? `${+x.focal_length}${x.focal_max && x.focal_max > x.focal_length ? "–" + +x.focal_max : ""}mm` : ""; extra = [fl, x.max_aperture ? `f/${+x.max_aperture}` : "", x.mount].filter(Boolean).join(" · "); }
     else if (kind === "films") { const k = D.film_kinds.find(([a]) => a === x.kind); extra = `ISO ${x.iso} · ${k ? k[1] : ""}`; }
     else extra = [x.camera, x.lens, x.film].filter(Boolean).join(" · ");
@@ -44,7 +44,7 @@ const Presets = (() => {
       const id = "pr_" + s.attr, lab = el("label", required ? "" : "muted", s.label); lab.htmlFor = id;
       if (required) lab.append(el("span", "req", " *"));
       let w;
-      if (s.type === "choice") { w = el("select", "in"); opt(w, s.opts === "formats" ? D.formats : D.film_kinds, x[s.attr]); }
+      if (s.type === "choice") { w = el("select", "in"); opt(w, [...(required ? [] : [["", T("(선택 안 함)")]]), ...(s.opts === "formats" ? D.formats : D.film_kinds)], x[s.attr] || ""); }
       else if (s.type.startsWith("ref:")) { w = el("select", "in"); opt(w, [["", T("(없음)")], ...store[s.type.slice(4)].map((y) => [y.name, y.name])], x[s.attr] || ""); }
       else if (s.type === "mount") { w = el("input", "in"); w.setAttribute("list", "prMounts"); w.value = x[s.attr] || ""; w.placeholder = T("예: Nikon F"); }
       else if (s.type === "int") { w = el("input", "in mono"); w.type = "number"; w.min = kind === "kits" ? 0 : 1; w.max = 25600; w.value = x[s.attr] ?? ""; if (kind === "kits") w.placeholder = T("필름 박스 감도"); }
@@ -79,7 +79,8 @@ const Presets = (() => {
   function commitName() {
     const x = cur(); if (!x || oldName == null || x.name === oldName) return;
     if (items().filter((y) => y.name === x.name).length > 1) x.name = unique(x.name);
-    renamed(kind, oldName, x.name); oldName = x.name; renderList();
+    renamed(kind, oldName, x.name); oldName = x.name; if ("model" in x) x.model = "";   // 다른 장비로 바꾼 것일 수 있어 예전 모델 이름은 버린다
+    renderList();
     const n = $("pr_name"); if (n) n.value = x.name;
   }
   function renamed(k, old, nw) {
@@ -119,8 +120,8 @@ const Presets = (() => {
 
   function init() {
     onSeg($("prTabs"), "data-k", setKind);
-    $("prAdd").onclick = () => { commitName(); const x = { name: unique(D.new[kind]) }; if (kind === "cameras") x.format = "135"; if (kind === "films") { x.iso = 100; x.kind = "color_neg"; } items().push(x); sel = items().length - 1; renderList(); renderForm(); const n = $("pr_name"); if (n) { n.focus(); n.select(); } };
-    $("prDup").onclick = () => { const x = cur(); if (!x) return; const y = JSON.parse(JSON.stringify(x)); y.name = unique(x.name + T(" 복사본")); items().splice(sel + 1, 0, y); sel++; renderList(); renderForm(); };
+    $("prAdd").onclick = () => { commitName(); const x = { name: unique(D.new[kind]) }; if (kind === "films") { x.iso = 100; x.kind = "color_neg"; } items().push(x); sel = items().length - 1; renderList(); renderForm(); const n = $("pr_name"); if (n) { n.focus(); n.select(); } };
+    $("prDup").onclick = () => { const x = cur(); if (!x) return; const y = JSON.parse(JSON.stringify(x)); y.name = unique(x.name + T(" 복사본")); if ("model" in y) y.model = ""; items().splice(sel + 1, 0, y); sel++; renderList(); renderForm(); };
     $("prDel").onclick = async () => {
       const x = cur(); if (!x) return;
       if (!(await ask(T("'{0}' 프리셋을 지울까요?", x.name), { title: T("삭제") }))) return;

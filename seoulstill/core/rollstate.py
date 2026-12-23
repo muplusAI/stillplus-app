@@ -36,6 +36,21 @@ def _text(key):
     return lambda p: str(p.exif.get(key) or "").strip()
 
 
+def same_model(a, b) -> bool:
+    """카메라 · 렌즈 이름이 같은지. 0.5 까지는 제조사를 뺀 'M6' 로 썼으므로 'Leica M6' 와 같은 것으로 본다."""
+    a, b = str(a or "").strip().lower(), str(b or "").strip().lower()
+    return bool(a and b) and (a == b or a.endswith(" " + b) or b.endswith(" " + a))
+
+
+def _known(value, items) -> str:
+    """EXIF 이름에 맞는 목록의 이름 — 똑같은 이름, 예전 모델 칸, 제조사만 빠진 이름 순서로."""
+    for ok in (lambda x: x.name == value, lambda x: x.model == value, lambda x: same_model(value, x.name)):
+        hit = next((x.name for x in items if value and ok(x)), "")
+        if hit:
+            return hit
+    return ""
+
+
 def roll_from_exif(photos: list[Photo], presets) -> dict:
     """사진들의 EXIF 가 모두 같은 값인 항목만 롤 값으로."""
     r = {k: "" for k in ROLL_KEYS}
@@ -43,8 +58,8 @@ def roll_from_exif(photos: list[Photo], presets) -> dict:
     if not photos:
         return r
     model, lens, film = _common(photos, _text("Model")), _common(photos, _text("LensModel")), _common(photos, _text("XPKeywords"))
-    r["camera"] = next((c.name for c in presets.cameras if model and (c.model or c.name) == model), "")
-    r["lens"] = next((x.name for x in presets.lenses if lens and (x.model or x.name) == lens), "")
+    r["camera"] = _known(model, presets.cameras)
+    r["lens"] = _known(lens, presets.lenses)
     f = next((x for x in presets.films if film and x.name == film), None)
     if f:
         r["film"] = f.name
@@ -130,6 +145,8 @@ def _norm(key: str, v) -> str:
 
 
 def differs(key: str, old, new) -> bool:
+    if key in ("Model", "LensModel") and same_model(old, new):
+        return False
     return _norm(key, old) != _norm(key, new)
 
 

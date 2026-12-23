@@ -38,6 +38,13 @@ def frame_json(f: FrameInfo) -> dict:
 class ExifApi:
     # ------------------------------------------------------------ 최근에 쓴 장비 (고르기 목록 맨 위에 저절로)
     def recent_gear(self) -> dict:
+        d = self._recent_gear()
+        for c in self.presets.cameras:      # 렌즈가 붙어 있는 카메라(예전 '렌즈 일체형')는 그 렌즈로 시작
+            if c.fixed_lens:
+                d["pairs"].setdefault(c.name, c.fixed_lens)
+        return d
+
+    def _recent_gear(self) -> dict:
         d = i18n.setting("recent_gear")
         if isinstance(d, dict):
             return {**{k: [x for x in d.get(k) or [] if isinstance(x, str)] for k in ("camera", "lens", "film")},
@@ -62,9 +69,8 @@ class ExifApi:
     def presets_json(self) -> dict:
         ps = self.presets
         return {
-            "cameras": [{"name": c.name, "model": c.model or c.name, "mount": c.mount, "fixed": c.fixed_lens} for c in ps.cameras],
+            "cameras": [{"name": c.name, "mount": c.mount} for c in ps.cameras],
             "lenses": [{"name": l.name, "mount": l.mount} for l in ps.lenses],
-            "fixed": sorted({c.fixed_lens for c in ps.cameras if c.fixed_lens}),
             "films": [{"name": f.name, "iso": f.iso} for f in ps.films],
             "recent": self.recent_gear(),
         }
@@ -417,8 +423,8 @@ class ExifApi:
                 changes.append({"label": labels[k], "n": len(v), "old": v[0][0] if len(olds) == 1 else tr("여러 값"),
                                 "new": (v[0][1] or tr("(지움)")) if len(news) == 1 else tr("여러 값")})
             return {"n": n, "nodate": nodate, "changes": changes,
-                    "camera": (roll.camera.model or roll.camera.name) if roll.camera else "",
-                    "lens": (roll.lens.model or roll.lens.name) if roll.lens else "",
+                    "camera": roll.camera.name if roll.camera else "",
+                    "lens": roll.lens.name if roll.lens else "",
                     "film": roll.film.name if roll.film else "", "date": roll.start.isoformat() if roll.start else ""}
 
     # ------------------------------------------------------------ EXIF 쓰기 (뒤에서 실행, 화면은 status 로 확인)
@@ -434,8 +440,8 @@ class ExifApi:
             roll = self.roll()
             try:
                 from ..core import recent
-                recent.update(self.folder, camera=(roll.camera.model or roll.camera.name) if roll.camera else "",
-                              lens=(roll.lens.model or roll.lens.name) if roll.lens else "",
+                recent.update(self.folder, camera=roll.camera.name if roll.camera else "",
+                              lens=roll.lens.name if roll.lens else "",
                               film=roll.film.name if roll.film else "")
             except Exception:  # noqa: BLE001
                 pass

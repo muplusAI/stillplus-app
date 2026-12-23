@@ -2,7 +2,7 @@
 "use strict";
 
 const Exif = (() => {
-  let P = { cameras: [], lenses: [], fixed: [], films: [], recent: {}, artist: "" };
+  let P = { cameras: [], lenses: [], films: [], recent: {}, artist: "" };
   const S = { photos: [], sel: [], anchor: null, tab: "info", view: "grid", size: "", running: false, memo: null };
   const cards = [], rows = [];
   const msg = (t, ok) => { const m = $("msg0"); m.textContent = t || ""; m.style.color = ok ? "var(--ok)" : ""; };
@@ -33,13 +33,9 @@ const Exif = (() => {
     const cam = P.cameras.find((c) => c.name === $("cam").value);
     const lens = $("lens");
     keep = keep ?? (lens.value === EDIT ? "" : lens.value);
-    if (cam && cam.fixed) {
-      opt(lens, [[cam.fixed, cam.fixed + "  " + T("(일체형)")]]); lens.disabled = true; $("allLenses").disabled = true;
-      return;
-    }
-    lens.disabled = false; $("allLenses").disabled = !(cam && cam.mount);
+    $("allLenses").disabled = !(cam && cam.mount);
     const all = $("allLenses").checked || !cam || !cam.mount;
-    const list = P.lenses.filter((l) => !P.fixed.includes(l.name) && (all || !l.mount || l.mount === cam.mount));
+    const list = P.lenses.filter((l) => all || !l.mount || l.mount === cam.mount);
     gearList(lens, T("(렌즈 고르기)"), P.recent.lens, list.map((l) => l.name), T("+ 렌즈 추가 · 편집…"), keep);
   }
   function filmChanged() { const f = P.films.find((x) => x.name === $("film").value); $("iso").value = f ? f.iso : ""; updatePush(); }
@@ -71,7 +67,7 @@ const Exif = (() => {
     if (!r) return;
     $("cam").value = r.camera || ""; if ($("cam").selectedIndex < 0) $("cam").value = ""; $("cam")._prev = $("cam").value;
     $("allLenses").checked = false; fillLenses(r.lens || "");
-    if (r.lens && $("lens").value !== r.lens && !$("lens").disabled) { $("allLenses").checked = true; fillLenses(r.lens); }
+    if (r.lens && $("lens").value !== r.lens) { $("allLenses").checked = true; fillLenses(r.lens); }
     $("film").value = r.film || ""; if ($("film").selectedIndex < 0) $("film").value = ""; $("film")._prev = $("film").value;
     $("iso").value = r.iso || "";
     for (const k of ["date", "title", "subject"]) $(k).value = r[k] || "";
@@ -98,7 +94,7 @@ const Exif = (() => {
   function updateRollSum() {
     const r = roll();
     const cam = P.cameras.find((c) => c.name === r.camera);
-    const parts = [cam ? cam.model : "", r.lens, r.film, r.date].filter(Boolean);
+    const parts = [cam ? cam.name : "", r.lens, r.film, r.date].filter(Boolean);
     $("rollSum").textContent = T("롤: {0}", parts.join(" · ") || "—") + (r.title ? ` · “${r.title}”` : "");
   }
 
@@ -446,7 +442,10 @@ const Exif = (() => {
     $("infoEdit").onclick = () => (S.sel.length ? ValueDlg.open() : setTab("roll"));
     $("viewBtn").onclick = () => Viewer.open();
     // 카메라를 고르면 그 카메라에 마지막으로 쓴 렌즈를 같이 넣는다 (다르면 렌즈만 바꾸면 됨)
-    $("cam").onchange = () => { if (editPicked($("cam"), "cameras")) return; fillLenses((P.recent.pairs || {})[$("cam").value]); rollChanged(); };
+    $("cam").onchange = () => { if (editPicked($("cam"), "cameras")) return; 
+      const cam = P.cameras.find((c) => c.name === $("cam").value), cur = P.lenses.find((l) => l.name === $("lens").value);
+      fillLenses((P.recent.pairs || {})[$("cam").value] || (cam && cur && cur.mount && cur.mount === cam.mount ? cur.name : "")); rollChanged();
+    };
     $("allLenses").onchange = () => fillLenses();
     $("lens").onchange = () => { if (!editPicked($("lens"), "lenses")) rollChanged(); };
     $("film").onchange = () => { if (editPicked($("film"), "films")) return; filmChanged(); rollChanged(); };

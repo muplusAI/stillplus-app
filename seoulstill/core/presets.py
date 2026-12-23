@@ -23,7 +23,7 @@ DEFAULT = {
         {"name": "Nikon FM2", "make": "Nikon", "model": "FM2", "mount": "Nikon F", "format": "135"},
         {"name": "Canon AE-1 Program", "make": "Canon", "model": "AE-1 Program", "mount": "Canon FD", "format": "135"},
         {"name": "Leica M6", "make": "Leica", "model": "M6", "mount": "Leica M", "format": "135"},
-        {"name": "Contax T2", "make": "Contax", "model": "T2", "format": "135", "fixed_lens": "Sonnar 38mm f/2.8 (T2)"},
+        {"name": "Contax T2", "make": "Contax", "model": "T2", "format": "135", "fixed_lens": "Sonnar T* 38mm f/2.8"},
         {"name": "Mamiya RB67", "make": "Mamiya", "model": "RB67 Pro S", "mount": "Mamiya RB", "format": "67"},
     ],
     "lenses": [
@@ -31,7 +31,7 @@ DEFAULT = {
         {"name": "Nikkor 28mm f/2.8 AI-S", "make": "Nikon", "model": "Nikkor 28mm f/2.8 AI-S", "focal_length": 28, "max_aperture": 2.8, "mount": "Nikon F"},
         {"name": "Canon FD 50mm f/1.8", "make": "Canon", "model": "FD 50mm f/1.8", "focal_length": 50, "max_aperture": 1.8, "mount": "Canon FD"},
         {"name": "Summicron-M 35mm f/2", "make": "Leica", "model": "Summicron-M 35mm f/2", "focal_length": 35, "max_aperture": 2.0, "mount": "Leica M"},
-        {"name": "Sonnar 38mm f/2.8 (T2)", "make": "Carl Zeiss", "model": "Sonnar T* 38mm f/2.8", "focal_length": 38, "max_aperture": 2.8},
+        {"name": "Sonnar T* 38mm f/2.8", "make": "Carl Zeiss", "model": "Sonnar T* 38mm f/2.8", "focal_length": 38, "max_aperture": 2.8},
         {"name": "Sekor C 127mm f/3.8", "make": "Mamiya", "model": "Sekor C 127mm f/3.8", "focal_length": 127, "max_aperture": 3.8, "mount": "Mamiya RB"},
     ],
     "films": [

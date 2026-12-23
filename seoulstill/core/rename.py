@@ -53,7 +53,10 @@ def token_value(token: str, photo: Photo, index: int, roll: RollInfo | None = No
                 break
         return _clean(name)
     if token == "camera":
-        model = ((roll.camera.model or roll.camera.name) if roll.camera else "") or photo.exif.get("Model") or ""
+        model = str((roll.camera.name if roll.camera else "") or photo.exif.get("Model") or "")
+        make = str((roll.camera.make if roll.camera else "") or photo.exif.get("Make") or "")
+        if make and model.lower().startswith(make.lower() + " "):      # 파일명은 짧게: Leica M6 → M6
+            model = model[len(make):]
         return _clean(str(model))
     if token == "lens":
         if roll.lens and roll.lens.focal_length:

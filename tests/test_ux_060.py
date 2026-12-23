@@ -214,7 +214,7 @@ def test_recent_gear_starts_from_old_kits(fresh, tmp_path):
     from seoulstill.core.models import KitPreset
     b = fresh()
     b.presets.kits.append(KitPreset("산책", "Nikon FM2", "Nikkor 50mm f/1.4 AI-S", "Kodak Ektar 100"))
-    assert b.recent_gear()["pairs"] == {"Nikon FM2": "Nikkor 50mm f/1.4 AI-S"}
+    assert b.recent_gear()["pairs"]["Nikon FM2"] == "Nikkor 50mm f/1.4 AI-S"
     b._remember_gear({"camera": "Leica M6", "lens": "", "film": "Kodak Portra 400"})
     assert fresh().recent_gear()["camera"] == ["Leica M6", "Nikon FM2"]
 
@@ -226,3 +226,26 @@ def test_full_size_view(fresh, roll):
     b.api_open({"path": str(roll)})
     assert Image.open(io.BytesIO(b.full_bytes(0))).size == (600, 400)
     assert Image.open(io.BytesIO(b.full_bytes(3))).size == (300, 200)
+
+
+def test_camera_name_is_exif_model(fresh, roll):
+    """모델 칸 없음 — 이름이 곧 EXIF Model. 0.5 까지 제조사를 빼고 쓴 사진(M6)도 같은 카메라로 알아본다."""
+    b = fresh(_et())
+    j = b.api_presets_get(None)
+    assert [s["attr"] for s in j["specs"]["cameras"]] == ["name", "make", "mount", "format", "serial"]
+    assert j["required"]["cameras"] == ["name"] and "model" not in [s["attr"] for s in j["specs"]["lenses"]]
+    store = j["store"]
+    store["cameras"].append({"name": "내 똑딱이", "make": "", "format": ""})       # 제조사 · 포맷 없이
+    b.api_presets_save({"store": store})
+    tags = b.api_presets_tags({"kind": "cameras", "item": store["cameras"][-1], "store": store})["tags"]
+    assert tags == [["Model", "내 똑딱이"]] and b.presets.camera("내 똑딱이").format == ""
+    b.et.write(sorted(roll.glob("*.jpg")), {"Make": "Leica", "Model": "M6", "XPKeywords": "Kodak Portra 400", "ISO": 400}, backup=False)
+    st = b.api_open({"path": str(roll)})
+    assert st["roll"]["camera"] == "Leica M6" and [p["st"] for p in st["photos"]] == ["✓"] * 3
+    assert _find(b.api_photo_info({"rows": []}), "카메라")["val"] == "Leica M6"
+    assert b.api_write_plan({"roll": st["roll"]})["changes"] == []
+    b.api_write({"roll": st["roll"]})
+    wait(b, "write")
+    assert b.et.read([roll / "scan_001.jpg"])[0]["Model"] == "Leica M6"
+    r = b.api_files_plan({"tokens": ["camera", "frame"], "sep": "-", "org": {"on": False}})
+    assert r["rows"][0]["dst"] == "M6-01.jpg"               # 파일명은 전처럼 짧게

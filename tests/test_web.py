@@ -20,7 +20,7 @@ def test_open_and_set(be):
     assert "error" in be.api_set({"rows": [0], "key": "when", "val": "어제"})
     be.api_exclude({"rows": [2]})
     tags = dict(be.api_preview({"row": 0, "memo_desc": True})["tags"])
-    assert tags["Model"] == "FM2" and tags["XPTitle"] == "봄 산책" and tags["FNumber"] == "8.0"
+    assert tags["Model"] == "Nikon FM2" and tags["XPTitle"] == "봄 산책" and tags["FNumber"] == "8.0"
     assert len(be.targets()) == 2
 
 

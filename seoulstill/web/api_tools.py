@@ -14,18 +14,15 @@ from ..i18n import tr
 # (속성, 라벨, 종류, 옵션, 도움말) — Qt 판 preset_dialog.SPECS 와 같다
 SPECS = {
     "cameras": [
-        ("name", tr("표시 이름"), "text", None, tr("목록에 보일 이름")),
-        ("make", tr("제조사 (Make)"), "text", None, tr("EXIF Make 에 기록")),
-        ("model", tr("모델 (Model)"), "text", None, tr("EXIF Model 에 기록. 비우면 표시 이름 사용")),
+        ("name", tr("이름"), "text", None, tr("목록에 보이고, 사진 EXIF 의 카메라 이름으로 기록돼요")),
+        ("make", tr("제조사"), "text", None, tr("예: Nikon")),
         ("mount", tr("렌즈 마운트"), "mount", None, tr("같은 마운트 렌즈만 골라 보여 줍니다")),
         ("format", tr("필름 포맷"), "choice", "formats", tr("35mm 환산 초점거리 계산에 사용")),
-        ("fixed_lens", tr("렌즈 일체형"), "ref:lenses", None, tr("똑딱이·RF처럼 렌즈가 고정이면 선택")),
         ("serial", tr("바디 시리얼"), "text", None, tr("선택 사항")),
     ],
     "lenses": [
-        ("name", tr("표시 이름"), "text", None, tr("목록에 보일 이름")),
-        ("make", tr("제조사 (LensMake)"), "text", None, ""),
-        ("model", tr("모델 (LensModel)"), "text", None, tr("비우면 표시 이름 사용")),
+        ("name", tr("이름"), "text", None, tr("목록에 보이고, 사진 EXIF 의 렌즈 이름으로 기록돼요")),
+        ("make", tr("제조사"), "text", None, tr("예: Nikon")),
         ("focal_length", tr("초점거리 (mm)"), "float", None, tr("줌이면 가장 짧은 쪽")),
         ("focal_max", tr("줌 최대 (mm)"), "float", None, tr("단렌즈는 비워 두세요")),
         ("max_aperture", tr("최대 개방 f/"), "float", None, tr("예: 1.4")),
@@ -33,7 +30,7 @@ SPECS = {
         ("serial", tr("렌즈 시리얼"), "text", None, tr("선택 사항")),
     ],
     "films": [
-        ("name", tr("표시 이름"), "text", None, tr("예: Kodak Portra 400")),
+        ("name", tr("이름"), "text", None, tr("예: Kodak Portra 400")),
         ("make", tr("제조사"), "text", None, tr("파일명 '필름' 항목에서 제조사를 뺄 때 사용")),
         ("iso", tr("박스 감도 (ISO)"), "int", None, tr("증감 현상은 EXIF 입력 화면의 '노출 ISO'로")),
         ("kind", tr("종류"), "choice", "film_kinds", ""),
@@ -46,7 +43,7 @@ SPECS = {
         ("iso", tr("노출 ISO (증감)"), "int", None, tr("박스 감도 그대로 쓰면 필름 ISO와 같게 두세요")),
     ],
 }
-REQUIRED = {"cameras": ["name", "make", "format"], "lenses": ["name", "focal_length"],
+REQUIRED = {"cameras": ["name"], "lenses": ["name", "focal_length"],
             "films": ["name", "iso", "kind"], "kits": ["name", "camera", "film"]}
 TITLES = {"cameras": tr("카메라"), "lenses": tr("렌즈"), "films": tr("필름"), "kits": tr("내 조합")}
 NEW = {"cameras": tr("새 카메라"), "lenses": tr("새 렌즈"), "films": tr("새 필름"), "kits": tr("새 조합")}
@@ -109,7 +106,6 @@ class ToolsApi:
         roll = RollInfo()
         if kind == "cameras":
             roll.camera = x
-            roll.lens = store.lens(x.fixed_lens) if x.fixed_lens else None
         elif kind == "lenses":
             roll.lens = x
         elif kind == "films":

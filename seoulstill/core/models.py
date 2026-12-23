@@ -71,18 +71,18 @@ FILM_KINDS: dict[str, str] = {
 class CameraPreset:
     name: str
     make: str = ""
-    model: str = ""
+    model: str = ""          # 0.5 까지 쓰던 칸. 이제 EXIF 에는 name 을 쓰고, 예전에 쓴 사진을 알아볼 때만 본다
     mount: str = ""          # 예: Nikon F, Canon FD, Leica M. 같은 마운트 렌즈만 보여 줄 때 사용
     format: str = "135"      # FORMATS 키
     serial: str = ""         # BodySerialNumber
-    fixed_lens: str = ""     # 렌즈 일체형이면 렌즈 프리셋 이름 (예: 콘탁스 T2)
+    fixed_lens: str = ""     # 0.5 까지의 '렌즈 일체형' — 화면에서는 뺌. 이 카메라를 고르면 처음에 넣어 줄 렌즈로만 쓴다
 
 
 @dataclass
 class LensPreset:
     name: str
     make: str = ""
-    model: str = ""
+    model: str = ""          # 0.5 까지 쓰던 칸. 이제 EXIF 에는 name 을 쓰고, 예전에 쓴 사진을 알아볼 때만 본다
     focal_length: float | None = None   # mm (줌이면 가장 짧은 쪽)
     focal_max: float | None = None      # 줌 렌즈의 가장 긴 쪽 (단렌즈면 비움)
     max_aperture: float | None = None   # f값
@@ -167,13 +167,13 @@ def roll_to_tags(roll: RollInfo, frame: FrameInfo | None = None) -> dict[str, ob
     if cam:
         if cam.make:
             t["Make"] = cam.make
-        t["Model"] = cam.model or cam.name
+        t["Model"] = cam.name
         if cam.serial:
             t["BodySerialNumber"] = cam.serial
     if lens:
         if lens.make:
             t["LensMake"] = lens.make
-        t["LensModel"] = lens.model or lens.name
+        t["LensModel"] = lens.name
         if lens.serial:
             t["LensSerialNumber"] = lens.serial
         if lens.focal_length:

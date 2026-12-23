@@ -29,7 +29,7 @@ def test_scan_natural_sort(tmp_path):
 
 def test_roll_to_tags():
     t = roll_to_tags(ROLL, FrameInfo(f_number=8, exposure_time="1/250"))
-    assert t["Make"] == "Nikon" and t["Model"] == "FM2"
+    assert t["Make"] == "Nikon" and t["Model"] == "Nikon FM2"
     assert t["ISO"] == 100 and t["FNumber"] == 8 and t["ExposureTime"] == "1/250"
     assert t["DateTimeOriginal"] == "2026:04:05 12:00:00"
 
