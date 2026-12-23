@@ -284,3 +284,20 @@ def test_film_needs_only_a_name(fresh, roll):
     (roll / sidecar.FILENAME).unlink()
     st = b.api_open({"path": str(roll)})
     assert st["roll"]["film"] == "벌크 필름" and st["roll"]["iso"] == "320" and [p["st"] for p in st["photos"]] == ["✓"] * 3
+
+
+def test_scanner_is_not_a_camera(fresh, roll):
+    from seoulstill.core.models import is_scanner
+    assert is_scanner({"Make": "FUJIFILM", "Model": "SP-3000"}) and is_scanner({"Make": "EPSON", "Model": "Perfection V600"})
+    for make, model in (("Nikon", "Nikon FM2"), ("SEIKO EPSON CORP.", "R-D1"), ("FUJIFILM", "X100V"), ("Leica", "Leica M6")):
+        assert not is_scanner({"Make": make, "Model": model})
+    b = fresh(_et())
+    b.et.write(sorted(roll.glob("*.jpg")), {"Make": "NORITSU KOKI", "Model": "EZ Controller"}, backup=False)
+    st = b.api_open({"path": str(roll)})
+    assert not st["has_exif"] and st["roll"]["camera"] == "" and [p["st"] for p in st["photos"]] == [""] * 3
+    j = b.api_photo_info({"rows": [0, 1]})
+    assert _find(j, "카메라")["val"] == "" and _find(j, "스캐너")["val"] == "NORITSU KOKI EZ Controller" and j["empty"]
+    assert b.api_files_plan({"tokens": ["camera", "frame"], "sep": "-", "org": {"on": False}})["rows"][0]["dst"] == "01.jpg"
+    assert b.api_write_plan({"roll": ROLL})["changes"] == []          # 늘 하는 일이라 덮어쓴다고 겁주지 않음
+    b.api_roll({"roll": {**ROLL, "camera": "Nikon FM2"}})
+    assert _find(b.api_photo_info({"rows": [0]}), "카메라")["new"] == "Nikon FM2"

@@ -10,7 +10,7 @@ from pathlib import Path
 from .. import i18n
 from ..core import history, rollstate, sidecar
 from ..core.library import human_size, scan_folder
-from ..core.models import FrameInfo, push_pull_text, roll_to_tags, tag_text
+from ..core.models import FrameInfo, is_scanner, push_pull_text, roll_to_tags, tag_text
 from ..core.rollstate import differs, to_float
 from ..i18n import tr
 
@@ -306,7 +306,12 @@ class ExifApi:
             n = to_float(ex.get("FocalLength"))
             return f"{n:g}mm" if n else ""
 
+        def scanner(ex):
+            return " ".join(x for x in (text("Make")(ex), text("Model")(ex)) if x) if is_scanner(ex) else ""
+
         def camera(ex):
+            if is_scanner(ex):
+                return ""
             make, model = text("Make")(ex), text("Model")(ex)
             return model if not make or model.lower().startswith(make.lower()) else f"{make} {model}".strip()
 
@@ -315,7 +320,7 @@ class ExifApi:
             return "" if v == film(ex) else v
         # (이름, 보여 줄 값, 새 값과 비교할 태그, 비어도 보이기)
         groups = [
-            (tr("장비"), [(tr("카메라"), camera, "Model", True), (tr("렌즈"), text("LensModel"), "LensModel", True), (tr("필름"), film, "XPKeywords", True)]),
+            (tr("장비"), [(tr("카메라"), camera, "Model", True), (tr("렌즈"), text("LensModel"), "LensModel", True), (tr("필름"), film, "XPKeywords", True), (tr("스캐너"), scanner, "", False)]),
             (tr("촬영"), [(tr("촬영 일시"), when, "DateTimeOriginal", True), (tr("조리개"), fnum, "FNumber", True), (tr("셔터"), text("ExposureTime"), "ExposureTime", True),
                         ("ISO", text("ISO"), "ISO", True), (tr("초점거리"), focal, "FocalLength", False), (tr("위치"), text("City"), "", False), ("GPS", text("GPSPosition"), "", False)]),
             (tr("설명"), [(tr("제목"), text("XPTitle"), "XPTitle", False), (tr("주제"), text("XPSubject"), "XPSubject", False), (tr("등급"), text("Rating"), "Rating", False),
@@ -329,13 +334,13 @@ class ExifApi:
                 if tag == "Rating":
                     vals = ["" if v == "0" else v for v in vals]
                 line = {"label": label, **self._merged(vals)}
-                seen = seen or bool(line["val"])
+                seen = seen or bool(line["val"] and show is not scanner)
                 if tag == "Rating" and line["val"].isdigit():
                     line["stars"] = min(5, int(line["val"]))
                 news = {}
                 for r, p, t in zip(rows, ps, tags):
                     if tag and tag in t and differs(tag, p.exif.get(tag), t[tag]) and not (tag == "Rating" and not t[tag] and not to_float(p.exif.get(tag))):
-                        news[r] = show({**p.exif, **t}) or tr("(지움)")
+                        news[r] = show({**p.exif, **({"Make": ""} if tag == "Model" else {}), **t}) or tr("(지움)")
                 if news:
                     pending |= set(news)
                     v = set(news.values())
@@ -361,19 +366,6 @@ class ExifApi:
         if kinds and len(have) < len(vals):
             return {"val": tr("{0} ({1}장)").format(kinds[0], len(have)), "tip": tr("{0}장 중 {1}장에만 있어요").format(len(vals), len(have))}
         return {"val": kinds[0] if kinds else ""}
-
-    def api_info(self, req):
-        p = self.photos[req["row"]]
-        from PIL import Image
-        try:
-            with Image.open(p.path) as im:
-                res = f"{im.width} × {im.height}"
-        except Exception:  # noqa: BLE001
-            res = "—"
-        ex = p.exif
-        cam = " ".join(str(x) for x in (ex.get("Make"), ex.get("Model")) if x)
-        return {"res": res, "size": human_size(p.size_bytes), "mtime": p.mtime.strftime("%Y-%m-%d %H:%M"),
-                "cam": cam or tr("없음"), "date": p.shot_date.isoformat() if p.shot_date else tr("없음")}
 
     # ------------------------------------------------------------ 롤 정보 · 미리보기
     def api_push(self, req):
@@ -412,6 +404,8 @@ class ExifApi:
                     if k not in t or not old or (k == "Rating" and old == "0") or not differs(k, old, t[k]):
                         continue
                     a, b = old, str(t[k])
+                    if k == "Model" and is_scanner(p.exif):
+                        continue                     # 스캐너 이름이 카메라 이름으로 바뀌는 것은 늘 하는 일이라 경고하지 않음
                     if k == "DateTimeOriginal":
                         a, b = a[:10].replace(":", "-"), b[:10].replace(":", "-")
                         if a == b:

@@ -12,6 +12,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from .models import is_scanner
 from .presets import config_dir
 
 MAX = 12
@@ -59,7 +60,7 @@ def summary_from_exif(photos) -> dict:
     """사진 EXIF 에서 카메라 · 렌즈 · 필름 요약 (앱이 쓴 EXIF 라면 필름은 XPKeywords 에 있다)."""
     for p in photos:
         ex = getattr(p, "exif", None) or {}
-        cam = str(ex.get("Model") or "").strip()
+        cam = "" if is_scanner(ex) else str(ex.get("Model") or "").strip()
         lens = str(ex.get("LensModel") or "").strip()
         film = str(ex.get("XPKeywords") or "").strip() or str(ex.get("UserComment") or "").split(" @")[0].strip()
         if cam or lens or film:

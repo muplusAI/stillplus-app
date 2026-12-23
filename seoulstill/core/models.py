@@ -4,10 +4,20 @@ UI(Qt)에 의존하지 않는 순수 파이썬 객체만 둔다. 테스트와 �
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field, asdict
 from datetime import date, datetime
 from pathlib import Path
 from ..i18n import tr
+
+
+# 스캐너가 EXIF 카메라 칸에 자기 이름을 넣는 경우 (현상소 Noritsu · Frontier, 가정용 스캐너)
+_SCANNER = re.compile(r"noritsu|ez controller|\bsp-?(500|1500|2000|2500|3000)\b|frontier|pakon|epson(?!.*r-d1)|plustek|reflecta|pacific image|"
+                      r"primefilm|opticfilm|coolscan|super coolscan|\bls-?\d{2,4}\b|imacon|flextight|canoscan|scanjet|perfection v", re.I)
+
+
+def is_scanner(exif: dict) -> bool:
+    return bool(_SCANNER.search(f"{exif.get('Make') or ''} {exif.get('Model') or ''}"))
 
 
 # ---------------------------------------------------------------- 사진 한 장
@@ -43,7 +53,7 @@ class Photo:
 
     @property
     def has_camera_info(self) -> bool:
-        return bool(self.exif.get("Make") or self.exif.get("Model"))
+        return bool(self.exif.get("Make") or self.exif.get("Model")) and not is_scanner(self.exif)
 
 
 # ---------------------------------------------------------------- 장비 프리셋
