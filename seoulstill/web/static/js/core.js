@@ -130,12 +130,13 @@ function ask(text, o = {}) {
 const alertBox = (text, title) => ask(text, { title, alert: true });
 
 // 저장 확인 창 (v6) — 무엇이 몇 장 바뀌는지, 결과 예시, 저장 위치를 보여 주고 묻는다.
-// o: {title, sub, stats:[[라벨, 값, tone]], leftTitle, rows:[[전, 후]], more, rightTitle, tree, warn, ok, skipKey}
+// o: {title, sub, icon, stats:[[라벨, 값, tone]], leftTitle, rows:[[전, 후]], more, rightTitle, tree, warn, ok, skipKey}
 function confirmSave(o) {
   const key = o.skipKey ? "ss.skip." + o.skipKey : null;
   try { if (key && localStorage.getItem(key) === "1") return Promise.resolve(true); } catch (e) { /* 저장소 없음 → 늘 묻기 */ }
   const d = $("saveDlg");
   $("svTitle").textContent = o.title; $("svSub").textContent = o.sub || "";
+  $("svIcon").setAttribute("href", "#i-" + (o.icon || "folder"));
   const st = $("svStats"); st.textContent = "";
   for (const [k, v, tone] of o.stats || []) { const c = el("span", "svst " + (tone || "")); c.append(el("b", "", v), el("span", "", k)); st.append(c); }
   const rows = o.rows || [], L = $("svLeft");
@@ -201,6 +202,7 @@ const App = {
   // 폴더를 새로 열었거나 파일 이름 · 위치가 바뀌었을 때 — 모든 단계가 알게
   setState(st) {
     this.state = st;
+    document.body.classList.toggle("nofolderyet", !st.folder);   // 폴더가 없으면 2~4단계는 [폴더 열기]만 보임
     $("docTitle").textContent = st.folder || "Still+"; $("docTitle").title = st.path || "";
     for (const p of this.pages) if (p && p.stateChanged) p.stateChanged(st);
   },
@@ -237,6 +239,13 @@ const App = {
     document.addEventListener("keydown", (e) => {
       if (e.key === "F1") { e.preventDefault(); Help.open(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o" && App.openFolder) { e.preventDefault(); App.openFolder(); }
+      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z") {
+        // 글자를 넣는 칸에서는 보통의 글자 되돌리기, 창이 떠 있으면 아무것도 안 함
+        if (e.target.closest("textarea, select, input:not([type=range]):not([type=checkbox])") || document.querySelector("dialog[open]")) return;
+        e.preventDefault();
+        const page = this.pages[this.step];
+        if (page && page.undo) page.undo(); else History.quick();
+      }
     });
     const j = await api("init");
     this.P = j; this.lic = j.license || this.lic;
@@ -247,6 +256,32 @@ const App = {
     Home.load();
   },
 };
+
+// ================================================================ 폴더 끌어다 놓기
+// 브라우저 안에서는 놓은 폴더의 실제 위치를 알 수 없다 → 앱 창(파이썬 쪽 drop 처리)이 위치를 알아내 Drop.got() 을 부른다.
+const Drop = {
+  _t: 0, _depth: 0,
+  isFiles: (e) => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files"),
+  veil(on) { $("dropVeil").hidden = !on; if (!on) this._depth = 0; },
+  init() {
+    document.addEventListener("dragenter", (e) => { if (!this.isFiles(e)) return; e.preventDefault(); this._depth++; if (!document.querySelector("dialog[open]")) this.veil(true); });
+    document.addEventListener("dragover", (e) => { if (this.isFiles(e)) e.preventDefault(); });
+    document.addEventListener("dragleave", (e) => { if (this.isFiles(e) && --this._depth <= 0) this.veil(false); });
+    document.addEventListener("drop", (e) => {
+      if (!this.isFiles(e)) return;
+      e.preventDefault(); this.veil(false);
+      if (document.querySelector("dialog[open]")) return;
+      clearTimeout(this._t);
+      this._t = setTimeout(() => App.status(T("놓은 폴더의 위치를 알 수 없어요. [폴더 열기]로 열어 주세요."), "bad"), 1500);
+    });
+  },
+  async got(path) {
+    if (document.querySelector("dialog[open]")) return;
+    clearTimeout(this._t);
+    if (path) await App.openFolder(path);
+  },
+};
+App.inits.push(() => Drop.init());
 
 // ================================================================ 작업 기록
 const History = {
@@ -279,6 +314,15 @@ const History = {
     $("histNext").textContent = next ? this.effect(next) : T("되돌릴 작업이 없어요");
     $("undoBtn").disabled = !j.next;
     modal($("histDlg"));
+  },
+  /** Ctrl+Z — 작업 기록 창을 열지 않고 마지막 작업만 묻고 되돌린다 */
+  async quick() {
+    const j = await api("history");
+    const it = (j.items || []).find((x) => x.next);
+    if (!it) { App.status(T("되돌릴 작업이 없어요")); return; }
+    if (!(await ask(this.effect(it), { title: T("마지막 작업을 되돌릴까요?"), ok: T("되돌리기") }))) return;
+    const r = await api("undo");
+    if (r.state) { App.setState(r.state); App.go(App.step); App.status(T("되돌림: {0}", r.undone), "ok"); }
   },
   async undo() {
     const j = await api("history");

@@ -128,7 +128,7 @@ class CurveEditor {
 const Edit = (() => {
   const CH = [["rgb", "RGB", null], ["r", K("빨강"), "#E5736B"], ["g", K("초록"), "#7BC48E"], ["b", K("파랑"), "#6FA0E0"]];   // null = 테마 글자색
   const S = { photos: [], idx: 0, ch: "rgb", adj: null, mono: false, img: null, before: false, grid: 3, gridHold: false,
-              filter: "all", clip: null, dropper: null, hist: null, loadSeq: 0 };
+              filter: "all", clip: null, sel: [], anchor: 0, undo: [], last: "null", dropper: null, hist: null, loadSeq: 0 };
   let curve;
   const cv = $("eCanvas"), gcv = $("eGrid"), geo = document.createElement("canvas");
   const msg = (t, ok) => { const m = $("msg2"); m.textContent = t || ""; m.style.color = ok ? "var(--ok)" : ""; };
@@ -142,22 +142,36 @@ const Edit = (() => {
       const img = el("img"); img.loading = "lazy"; img.alt = ""; img.src = thumbUrl(i, 160, p.v + p.name);
       const dot = el("span", "dot");
       b.append(img, dot, el("span", "num", pad2(i + 1)));
-      b.onclick = () => load(i);
+      b.onclick = (e) => pick(i, e);
       st.append(b);
     });
     refreshStrip();
+  }
+  // 클릭 = 그 사진 열기, Ctrl · Shift + 클릭 = 여러 장 고르기 ('여러 장에 적용'의 대상)
+  function pick(i, e) {
+    const visible = (k) => !$("strip").children[k].hidden;
+    if (e.shiftKey) {
+      const [a, b] = [Math.min(S.anchor, i), Math.max(S.anchor, i)];
+      S.sel = Array.from({ length: b - a + 1 }, (_, k) => a + k).filter(visible); refreshStrip(); return;
+    }
+    if (e.ctrlKey || e.metaKey) {
+      const cur = S.sel.length ? S.sel : [S.idx];
+      S.sel = cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort((x, y) => x - y);
+      S.anchor = i; refreshStrip(); return;
+    }
+    S.anchor = i; load(i);
   }
   function refreshStrip() {
     const kids = $("strip").children;
     S.photos.forEach((p, i) => {
       const b = kids[i]; if (!b) return;
-      b.classList.toggle("sel", i === S.idx); b.setAttribute("aria-selected", i === S.idx);
+      b.classList.toggle("sel", i === S.idx); b.classList.toggle("multi", S.sel.length > 1 && S.sel.includes(i)); b.classList.toggle("ex", !!p.ex); b.setAttribute("aria-selected", i === S.idx || S.sel.includes(i));
       b.querySelector(".dot").hidden = !p.edited;
       b.title = `${p.name} · ${p.edited ? p.desc : T("원본")}`;
       b.hidden = (S.filter === "done" && !p.edited) || (S.filter === "todo" && p.edited);
     });
     const nDone = S.photos.filter((p) => p.edited).length, nTot = S.photos.length;
-    $("eCount").textContent = T("보정 {0} / {1}", nDone, nTot);
+    $("eCount").textContent = T("보정 {0} / {1}", nDone, nTot) + (S.sel.length > 1 ? " · " + T("{0}장 선택", S.sel.length) : "");
     $("eProg").style.width = (nTot ? Math.round(nDone / nTot * 100) : 0) + "%";
   }
 
@@ -165,14 +179,16 @@ const Edit = (() => {
   async function load(i) {
     if (!S.photos.length) return;
     flushSave();
+    msg("");
     S.idx = (i + S.photos.length) % S.photos.length;
+    if (!(S.sel.length > 1 && S.sel.includes(S.idx))) S.sel = [];
     refreshStrip();
     const kid = $("strip").children[S.idx]; if (kid) kid.scrollIntoView({ block: "nearest", inline: "nearest" });
     const seq = ++S.loadSeq;
     const j = await api("edit_photo", { row: S.idx });
     if (seq !== S.loadSeq || j.error) return;
     $("eName").textContent = j.name; $("eInfo").textContent = j.info;
-    S.adj = j.adjust; S.mono = j.mono;
+    S.adj = j.adjust; S.mono = j.mono; S.last = JSON.stringify(j.adjust);
     for (const k of ["r", "g", "b"]) $("chSeg").querySelector(`[data-ch=${k}]`).disabled = S.mono;
     $$("[data-drop=gray]")[0].disabled = S.mono;
     if (S.mono && S.ch !== "rgb") setChannel("rgb");
@@ -320,12 +336,77 @@ const Edit = (() => {
   }
   async function save() {
     saveTimer = null;
-    const row = S.idx, a = isIdentity(S.adj) ? null : S.adj;
+    const row = S.idx, a = isIdentity(S.adj) ? null : S.adj, now = JSON.stringify(a);
+    if (now !== S.last) { remember([[row, JSON.parse(S.last)]]); S.last = now; }
     const j = await api("edit_set", { row, adjust: a }, { quiet: true });
     if (j.rows) for (const r of j.rows) Object.assign(S.photos[r.i], r);
     refreshStrip();
   }
-  function flushSave() { if (saveTimer) { clearTimeout(saveTimer); save(); } }
+  function flushSave() { if (saveTimer) { clearTimeout(saveTimer); return save(); } return null; }
+
+  // ------------------------------------------------------------ 되돌리기 (Ctrl+Z) — 보정은 작업 기록에 안 남아서 여기서 따로. 폴더를 닫을 때까지
+  function remember(items) {
+    if (!items.length) return;
+    S.undo.push(items); if (S.undo.length > 60) S.undo.shift();
+    $("undoAdj").disabled = false;
+  }
+  async function undo() {
+    await flushSave();
+    const items = S.undo.pop();
+    $("undoAdj").disabled = !S.undo.length;
+    if (!items) { App.status(T("되돌릴 보정이 없어요")); return; }
+    const j = await api("edit_restore", { items });
+    if (!j.rows) return;
+    for (const r of j.rows) Object.assign(S.photos[r.i], r);
+    await load(items.length === 1 ? items[0][0] : S.idx);
+    const t = items.length > 1 ? T("{0}장의 보정을 되돌렸어요", items.length) : T("마지막 보정을 되돌렸어요");
+    msg(t, true); App.status(t, "ok");
+  }
+
+  // ------------------------------------------------------------ 여러 장에 적용
+  const chosen = (name) => (document.querySelector(`#applyDlg input[name=${name}]:checked`) || {}).value;
+  const parts = () => $$("#apParts input").filter((x) => x.checked).map((x) => x.value);
+  function applyRows() {
+    const copy = chosen("apWhat") === "copy";
+    const all = S.photos.map((p, i) => i).filter((i) => !S.photos[i].ex);
+    const rows = chosen("apWhere") === "sel" ? S.sel : all;
+    return copy ? rows.filter((i) => i !== S.idx) : rows;          // 이 사진은 이미 그 값
+  }
+  function applyRefresh() {
+    const copy = chosen("apWhat") === "copy", n = applyRows().length, none = copy && isIdentity(S.adj);
+    $("apParts").classList.toggle("off", !copy); $$("#apParts input").forEach((x) => (x.disabled = !copy));
+    $("apGo").textContent = T("{0}장에 적용", n); $("apGo").disabled = !n || (copy && !parts().length);
+    $("apNote").hidden = !none;
+    $("apNote").querySelector("span").textContent = none ? T("이 사진은 보정 값이 없어요. 적용하면 고른 구역이 원본으로 돌아가요.") : "";
+  }
+  async function applyOpen() {
+    if (!S.photos.length) return;
+    await flushSave();
+    const multi = S.sel.length > 1, all = S.photos.filter((p) => !p.ex).length, ex = S.photos.length - all;
+    const d = await api("edit_describe", { adjust: isIdentity(S.adj) ? null : S.adj });
+    $("apDesc").textContent = d.text || "";
+    $("apSel").textContent = multi ? T("고른 사진 {0}장", S.sel.length) : T("고른 사진 — 필름 스트립에서 Ctrl · Shift + 클릭으로 골라요");
+    $("apAll").textContent = T("전체 사진 {0}장", all) + (ex ? " · " + T("제외 {0}장은 빼고", ex) : "");
+    for (const x of $$("#applyDlg input[name=apWhere]")) { x.checked = x.value === (multi ? "sel" : "all"); if (x.value === "sel") x.disabled = !multi; }
+    applyRefresh(); modal($("applyDlg"));
+  }
+  async function applyRun() {
+    const rows = applyRows(), copy = chosen("apWhat") === "copy";
+    $("applyDlg").close(); $("applyMany").disabled = true;
+    let j;
+    if (copy) j = await api("edit_apply", { rows, adjust: S.adj || defaultAdj(), parts: parts() });
+    else {
+      j = await api("edit_auto_all", { rows, mode: $("autoMode").value });
+      if (!j.error) { const r = await pollJob("auto_all", (st) => App.status(st.msg, "keep")); j = r.result || { error: r.error }; }
+    }
+    $("applyMany").disabled = false;
+    if (j.error || !j.rows) { App.status(j.error || "", "bad"); return; }
+    for (const r of j.rows) if (S.photos[r.i]) Object.assign(S.photos[r.i], r);
+    remember(j.undo || []);
+    await load(S.idx);
+    const bad = (j.errors || []).length, t = T("{0}장에 적용했어요 · Ctrl+Z 로 되돌려요", j.rows.length);
+    msg(IS_MAC ? t.replace("Ctrl+Z", "⌘Z") : t, !bad); App.status(bad ? j.errors[0] : IS_MAC ? t.replace("Ctrl+Z", "⌘Z") : t, bad ? "bad" : "ok");
+  }
 
   function setChannel(ch) { S.ch = ch; pressSeg($("chSeg"), "data-ch", ch); sync(); }
   function setAngle(deg) {
@@ -358,7 +439,9 @@ const Edit = (() => {
   // ------------------------------------------------------------ 연결
   function init() {
     curve = new CurveEditor($("curve"), () => { adj(true).curves[S.ch] = curve.points.map((p) => [...p]); syncSpins(); changed(); }, syncSpins);
-    $("ePrev").onclick = () => load(S.idx - 1); $("eNext").onclick = () => load(S.idx + 1); $("nextPhoto").onclick = () => load(S.idx + 1);
+    $("ePrev").onclick = () => load(S.idx - 1); $("eNext").onclick = () => load(S.idx + 1);
+    $("undoAdj").onclick = undo; $("applyMany").onclick = applyOpen; $("apGo").onclick = applyRun;
+    $$("#applyDlg input").forEach((x) => (x.onchange = applyRefresh));
     onSeg($("gridSeg"), "data-g", (v) => { S.grid = Number(v); drawGrid(); });
     onSeg($("filterSeg"), "data-f", (v) => { S.filter = v; refreshStrip(); });
     onSeg($("chSeg"), "data-ch", setChannel);
@@ -410,7 +493,11 @@ const Edit = (() => {
       const j = await api("edit_photo", { row: (S.idx - 1 + S.photos.length) % S.photos.length });
       S.adj = j.adjust ? JSON.parse(JSON.stringify(j.adjust)) : null; sync(); changed();
     };
-    $("resetAdj").onclick = () => { S.adj = null; sync(); changed(); };
+    $("resetAdj").onclick = () => {
+      if (isIdentity(S.adj)) return;
+      S.adj = null; sync(); changed();
+      const t = T("이 사진의 보정을 초기화했어요 · Ctrl+Z 로 되돌려요"); msg(IS_MAC ? t.replace("Ctrl+Z", "⌘Z") : t, true);
+    };
     new ResizeObserver(() => renderSoon()).observe($("viewer"));
     document.addEventListener("keydown", (e) => {
       if (App.step !== 2 || e.target.closest("input, textarea, select, dialog, canvas")) return;
@@ -430,12 +517,13 @@ const Edit = (() => {
       if (!same) buildStrip(); else refreshStrip();
       const has = S.photos.length > 0;
       $("eEmpty").hidden = has; cv.hidden = !has;
-      if (!has) { $("eName").textContent = T("1단계에서 폴더를 불러오세요"); $("eInfo").textContent = ""; S.img = null; refreshStrip(); return; }
+      if (!has) { $("eName").textContent = ""; $("eEmpty").textContent = T("이 폴더에는 사진이 없어요"); $("eInfo").textContent = ""; S.img = null; refreshStrip(); return; }
       if (!same) S.idx = Math.min(S.idx, S.photos.length - 1);
       load(S.idx);
     },
-    async leave() { flushSave(); await api("edit_flush", {}, { quiet: true }); },
-    stateChanged() { S.idx = 0; S.photos = []; S.img = null; },
+    undo,
+    async leave() { await flushSave(); await api("edit_flush", {}, { quiet: true }); },
+    stateChanged() { S.idx = 0; S.photos = []; S.img = null; S.sel = []; S.anchor = 0; S.undo = []; $("undoAdj").disabled = true; msg(""); },
   };
 })();
 App.pages[2] = Edit;

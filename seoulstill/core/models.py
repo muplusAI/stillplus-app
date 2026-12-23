@@ -19,6 +19,8 @@ class Photo:
     exif: dict = field(default_factory=dict)  # ExifTool 태그명 -> 값
     adjust: object = None                     # imaging.Adjust (사진별 보정, 없으면 None)
     excluded: bool = False                    # 1단계에서 '제외'로 표시 → 이후 단계 작업 대상에서 빠짐
+    own_date: date | None = None              # 1단계에서 이 사진에 따로 넣은 촬영일 (web/base.sync_photos 가 채움)
+    own_title: str = ""                       # 1단계에서 이 사진에 따로 넣은 제목
 
     @property
     def name(self) -> str:

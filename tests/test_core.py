@@ -125,7 +125,7 @@ def test_sidecar_roundtrip(tmp_path):
     photos[0].adjust = a
     sidecar.save(photos)
     again = scan_folder(tmp_path)
-    assert sidecar.load_into(again) == 1
+    assert sidecar.load_into(again) == {}          # 사진별 값은 저장하지 않았음
     assert again[0].adjust.curves["rgb"][1] == [128, 150] and again[1].adjust is None
     again[0].adjust = None
     sidecar.save(again)
@@ -197,10 +197,11 @@ def test_frame_and_title_tokens(tmp_path):
     assert rename.token_value("seq", p, 4, ROLL, total=36) == "05"         # 예전 이름도 그대로 동작
     roll = RollInfo(title="봄 산책")
     assert rename.token_value("title", p, 0, roll) == "봄_산책"             # EXIF 제목 없으면 롤 제목, 공백은 _
-    p.exif["XPTitle"] = " 서울숲:  벚꽃/길? "
+    p.exif["XPTitle"] = "예전 제목"
+    assert rename.token_value("title", p, 0, roll) == "봄_산책"             # 롤 제목을 넣었으면 파일의 예전 제목보다 먼저
+    p.own_title = " 서울숲:  벚꽃/길? "
     assert rename.token_value("title", p, 0, roll) == "서울숲_벚꽃길"        # 못 쓰는 문자 제거, 공백 여러 개도 _ 하나
-    p.exif["XPTitle"] = "가" * 60
-    assert len(rename.token_value("title", p, 0, roll)) == rename.TITLE_MAX
+    p.own_title, p.exif["XPTitle"] = "", "가" * 60
     assert rename.token_value("title", p, 0, RollInfo()) == "가" * rename.TITLE_MAX
     p.exif.pop("XPTitle")
     assert rename.token_value("title", p, 0, RollInfo()) == ""             # 제목이 없으면 빠짐

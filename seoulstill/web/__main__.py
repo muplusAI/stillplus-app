@@ -5,6 +5,7 @@ pywebview 가 Windows 내장 Edge(WebView2) 엔진으로 화면을 띄운다.
 """
 from __future__ import annotations
 
+import json
 import sys
 import threading
 from pathlib import Path
@@ -191,6 +192,37 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
 
+def dropped_folder(event: dict) -> str:
+    """놓은 것 중 첫 폴더. 사진 파일을 놓았으면 그 파일이 든 폴더. 위치를 모르면 ''."""
+    for f in ((event or {}).get("dataTransfer") or {}).get("files") or []:
+        path = f.get("pywebviewFullPath")
+        if not path:
+            continue
+        p = Path(path)
+        if p.is_dir():
+            return str(p)
+        if p.is_file():
+            return str(p.parent)
+    return ""
+
+
+def _accept_drop(window, log) -> None:
+    """창에 끌어다 놓은 폴더 열기 — 실제 위치는 pywebview 의 drop 처리에서만 알 수 있다 (화면 쪽: core.js Drop)."""
+    try:
+        from webview.dom import DOMEventHandler
+
+        def on_drop(e):
+            try:
+                path = dropped_folder(e)
+                if path:                 # 모르면 화면이 잠시 뒤 [폴더 열기] 안내를 띄운다
+                    window.evaluate_js(f"Drop.got({json.dumps(path)})")
+            except Exception:  # noqa: BLE001
+                log.exception("drop")
+        window.dom.document.events.drop += DOMEventHandler(on_drop, True, False)
+    except Exception:  # noqa: BLE001 - 끌어다 놓기가 안 돼도 앱은 쓸 수 있다
+        log.exception("drop handler")
+
+
 def _run(argv: list[str], log) -> int:
     browser = "--browser" in argv
     args = [a for a in argv if not a.startswith("-")]
@@ -232,6 +264,7 @@ def _run(argv: list[str], log) -> int:
                 _set_window_icon(backend.window)
             backend.window.events.shown += shown
             backend.window.events.loaded += lambda: log.info("page loaded")
+            backend.window.events.loaded += lambda: _accept_drop(backend.window, log)
             # Windows(WinForms)는 .ico 만 읽는다 — .png 를 주면 창을 만들다 앱이 그대로 꺼진다
             icon = asset("icon.ico") if sys.platform == "win32" else asset("icon.png")
             debug = "--debug" in argv          # 개발자 도구(F12) 열기

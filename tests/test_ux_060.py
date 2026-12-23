@@ -1,0 +1,179 @@
+"""0.6.0 — 넣은 값 저장 · 롤 값 채우기 · 쓰기 전 확인 · 여러 장 보정 · 내보내기 설정 기억."""
+import shutil
+import threading
+
+import pytest
+from PIL import Image
+
+from seoulstill.core import sidecar
+from seoulstill.core.imaging import Adjust
+from seoulstill.core.library import scan_folder
+from seoulstill.core.presets import PresetStore
+from seoulstill.web.__main__ import dropped_folder
+from seoulstill.web.server import Backend
+
+ROLL = {"camera": "Leica M6", "lens": "", "film": "Kodak Portra 400", "iso": "400", "date": "2026-04-05",
+        "title": "봄", "subject": "", "rating": None}
+
+
+@pytest.fixture()
+def fresh(tmp_path, roll, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "cfg"))
+    made = []
+
+    def make(et=False):
+        b = Backend(presets=PresetStore(tmp_path / "presets.json"), exiftool=et)
+        made.append(b)
+        return b
+    yield make
+    for b in made:
+        if b.et:
+            b.et.close()
+
+
+def wait(b, name):
+    for _ in range(400):
+        if b.jobs[name].done:
+            return b.jobs[name]
+        threading.Event().wait(0.05)
+    raise AssertionError("timeout")
+
+
+def test_new_folder_is_not_guessed(fresh, roll):
+    r = fresh().api_open({"path": str(roll)})["roll"]
+    assert not any(r[k] for k in ("camera", "lens", "film", "iso", "date", "title")) and r["rating"] is None
+    assert not (roll / sidecar.FILENAME).exists()          # 열기만 해서는 파일을 만들지 않음
+
+
+def test_unwritten_values_survive_reopen(fresh, roll):
+    b = fresh()
+    b.api_open({"path": str(roll)})
+    b.api_roll({"roll": ROLL, "save": True})
+    b.api_set({"rows": [1], "key": "title", "val": "벚꽃"})
+    b.api_set({"rows": [1], "key": "when", "val": "2026-04-06 09:30"})
+    b.api_set({"rows": [0], "key": "rating", "val": 4})
+    b.api_exclude({"rows": [2]})
+    st = b.api_open({"path": str(roll)})                    # 같은 앱에서 바로 다시 열기 (미뤄 둔 저장도 먼저)
+    b2 = fresh()
+    for s in (st, b2.api_open({"path": str(roll)})):
+        assert s["roll"]["camera"] == "Leica M6" and s["roll"]["date"] == "2026-04-05"
+        assert s["photos"][1]["frame"]["title"] == "벚꽃" and s["photos"][1]["frame"]["when"] == "2026-04-06 09:30"
+        assert s["photos"][0]["frame"]["rating"] == 4 and s["photos"][2]["ex"]
+    j = b2.api_files_plan({"tokens": ["date", "title"], "sep": "-", "org": {"on": False}})
+    assert j["rows"][1]["dst"].startswith("20260406-벚꽃") and j["scandate"] == 0
+
+
+def test_paste_cells(fresh, roll):
+    b = fresh()
+    b.api_open({"path": str(roll)})
+    r = b.api_set_cells({"cells": [[0, "f", "2.8"], [0, "s", "1/125"], [1, "rating", "9"], [1, "when", "어제"], [2, "rating", "3"], [9, "f", "8"]]})
+    assert r["bad"] == 2 and [x["i"] for x in r["rows"]] == [0, 2]
+    assert r["rows"][0]["frame"]["f"] == "2.8" and r["rows"][1]["frame"]["rating"] == 3
+
+
+def test_values_follow_rename_and_keep_other_rolls(fresh, roll, tmp_path):
+    out = tmp_path / "out"
+    d = out / "2026" / "04"
+    d.mkdir(parents=True)
+    shutil.copy(roll / "scan_001.jpg", d / "other.jpg")
+    other = scan_folder(d)
+    other[0].adjust = Adjust(temperature=9)
+    sidecar.save(other)
+    b = fresh()
+    b.api_open({"path": str(roll)})
+    b.api_roll({"roll": ROLL, "save": True})
+    b.api_set({"rows": [1], "key": "memo", "val": "빨간 문"})
+    b.api_edit_set({"row": 0, "adjust": Adjust(saturation=5).to_dict()})
+    r = b.api_files_do({"tokens": ["date", "frame"], "sep": "-", "org": {"on": True, "dest": str(out), "struct": "ym", "basis": "shot"}})
+    assert "error" not in r, r
+    photos = {p["name"]: p for p in fresh().api_open({"path": str(d)})["photos"]}
+    assert photos["20260405-02.jpg"]["frame"]["memo"] == "빨간 문" and photos["20260405-01.jpg"]["edited"]
+    assert photos["other.jpg"]["edited"]                   # 같은 폴더에 있던 다른 롤의 보정도 그대로
+
+
+def test_apply_many_and_restore(fresh, roll):
+    b = fresh()
+    b.api_open({"path": str(roll)})
+    b.api_edit_set({"row": 1, "adjust": Adjust(angle=2.0, temperature=7).to_dict()})
+    src = Adjust(saturation=-100, temperature=20, angle=5.0).to_dict()
+    r = b.api_edit_apply({"rows": [1, 2], "adjust": src, "parts": ["tone", "color"]})
+    a = b.photos[1].adjust
+    assert (a.saturation, a.temperature, a.angle) == (-100, 20, 2.0)     # 기울기는 고르지 않아 그대로
+    assert b.photos[2].adjust.saturation == -100 and len(r["rows"]) == 2
+    b.api_edit_restore({"items": r["undo"]})
+    assert b.photos[1].adjust.temperature == 7 and b.photos[2].adjust is None
+    b.api_edit_auto_all({"rows": [0, 1, 2], "mode": "rgb"})
+    res = wait(b, "auto_all").result
+    assert len(res["undo"]) == 3 and b.photos[1].adjust.angle == 2.0 and not res["errors"]
+    assert b.adjusted_bytes(2)[:2] == b"\xff\xd8"
+    b.api_edit_flush(None)
+
+
+def test_export_remembers_and_presets(fresh, roll):
+    b = fresh()
+    b.api_open({"path": str(roll)})
+    assert b.api_export_init(None)["last"] is None
+    s = {"edge": 2048, "no_up": True, "fmt": "WEBP", "quality": 80, "meta": False, "adjust": True, "suffix": "_x"}
+    b.api_export_remember(s)
+    b.api_export_preset_save({**s, "name": "내 카페"})
+    b.api_export_preset_save({**s, "name": "내 카페", "edge": 1000})
+    j = fresh().api_export_init(None)
+    assert j["last"] == s and [(m["name"], m["edge"]) for m in j["mine"]] == [("내 카페", 1000)]
+    assert b.api_export_preset_remove({"name": "내 카페"})["mine"] == []
+    assert b.api_export_summary({**s, "pos": -1})["name"] == "scan_003.jpg"
+
+
+def test_dropped_folder(roll):
+    ev = lambda *p: {"dataTransfer": {"files": [{"name": "x", "pywebviewFullPath": str(x)} for x in p]}}  # noqa: E731
+    assert dropped_folder(ev(roll)) == str(roll) and dropped_folder(ev(roll / "scan_001.jpg")) == str(roll)
+    assert dropped_folder({"dataTransfer": {"files": [{"name": "x"}]}}) == "" and dropped_folder({}) == ""
+
+
+# ---------------------------------------------------------------- 실제 ExifTool 로
+def _et():
+    from seoulstill.core.exiftool import ExifTool, ExifToolNotFound
+    try:
+        return ExifTool()
+    except ExifToolNotFound:
+        pytest.skip("ExifTool 없음")
+
+
+def test_write_reopen_change_date(fresh, roll):
+    b = fresh(_et())
+    b.api_open({"path": str(roll)})
+    b.api_roll({"roll": ROLL, "save": True})
+    assert b.api_write_plan({"roll": ROLL})["changes"] == []
+    b.api_write({"roll": ROLL})
+    assert wait(b, "write").ok == 3
+    b.flush_save()
+    (roll / sidecar.FILENAME).unlink()                     # 0.5.0 에서 쓴 폴더처럼: 저장한 값 없이 EXIF 만 있음
+    b2 = fresh(_et())
+    st = b2.api_open({"path": str(roll)})
+    assert (st["roll"]["camera"], st["roll"]["film"], st["roll"]["date"], st["roll"]["title"]) == ("Leica M6", "Kodak Portra 400", "2026-04-05", "봄")
+    assert [p["st"] for p in st["photos"]] == ["✓"] * 3 and st["photos"][0]["frame"]["title"] == ""
+    new = {**st["roll"], "date": "2026-04-10", "title": "여름"}
+    assert b2.api_roll({"roll": new})["st"] == ["~"] * 3
+    ch = {c["label"]: (c["old"], c["new"], c["n"]) for c in b2.api_write_plan({"roll": new})["changes"]}
+    assert ch == {"촬영일": ("2026-04-05", "2026-04-10", 3), "제목": ("봄", "여름", 3)}
+    b2.api_write({"roll": new})
+    wait(b2, "write")
+    assert {str(d["DateTimeOriginal"])[:10] for d in b2.et.read(list(roll.glob("*.jpg")))} == {"2026:04:10"}
+    r = b2.api_undo(None)
+    assert [p["st"] for p in r["state"]["photos"]] == ["~"] * 3 and r["state"]["roll"]["title"] == "여름"   # 넣은 값은 남음
+
+
+def test_blank_date_keeps_file_date_and_time(fresh, roll):
+    et = _et()
+    first = sorted(roll.glob("*.jpg"))[0]
+    et.write([first], {"DateTimeOriginal": "2025:01:02 03:04:05"}, backup=False)
+    b = fresh(et)
+    st = b.api_open({"path": str(roll)})
+    assert st["roll"]["date"] == "" and st["photos"][0]["xdate"] == "2025-01-02"      # 일부만 날짜가 있으면 비워 둠
+    b.api_write({"roll": {**ROLL, "date": ""}})
+    wait(b, "write")
+    assert b.et.read([first])[0]["DateTimeOriginal"] == "2025:01:02 03:04:05"
+    b.api_write({"roll": {**ROLL, "date": "2025-01-02"}})
+    wait(b, "write")
+    assert b.et.read([first])[0]["DateTimeOriginal"] == "2025:01:02 03:04:05"         # 같은 날이면 시각도 지킴
+    assert Image.open(first).size == (600, 400)

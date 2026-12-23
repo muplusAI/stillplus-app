@@ -7,7 +7,8 @@
 <link rel="icon" href="/static/icon.png">
 <link rel="stylesheet" href="/static/app.css">
 </head>
-<body>
+<body class="nofolderyet">
+<div id="dropVeil" class="dropveil" hidden><div><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg><b>여기에 놓으면 폴더를 열어요</b><span>사진 파일을 놓으면 그 사진이 든 폴더를 열어요</span></div></div>
 <svg class="sprite" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-home" viewBox="0 0 18 18"><path d="M2.25 7.875L9 2.25L15.75 7.875"/><path d="M3.75 6.75V14.25C3.75 14.6478 3.90804 15.0294 4.18934 15.3107C4.47064 15.592 4.85218 15.75 5.25 15.75H12.75C13.1478 15.75 13.5294 15.592 13.8107 15.3107C14.092 15.0294 14.25 14.6478 14.25 14.25V6.75"/><path d="M7.5 15.75V11.25H10.5V15.75"/></symbol>
 <symbol id="i-grid" viewBox="0 0 18 18"><path d="M3 2.25H6.75C7.16421 2.25 7.5 2.58579 7.5 3V6.75C7.5 7.16421 7.16421 7.5 6.75 7.5H3C2.58579 7.5 2.25 7.16421 2.25 6.75V3C2.25 2.58579 2.58579 2.25 3 2.25Z"/><path d="M11.25 2.25H15C15.4142 2.25 15.75 2.58579 15.75 3V6.75C15.75 7.16421 15.4142 7.5 15 7.5H11.25C10.8358 7.5 10.5 7.16421 10.5 6.75V3C10.5 2.58579 10.8358 2.25 11.25 2.25Z"/><path d="M3 10.5H6.75C7.16421 10.5 7.5 10.8358 7.5 11.25V15C7.5 15.4142 7.16421 15.75 6.75 15.75H3C2.58579 15.75 2.25 15.4142 2.25 15V11.25C2.25 10.8358 2.58579 10.5 3 10.5Z"/><path d="M11.25 10.5H15C15.4142 10.5 15.75 10.8358 15.75 11.25V15C15.75 15.4142 15.4142 15.75 15 15.75H11.25C10.8358 15.75 10.5 15.4142 10.5 15V11.25C10.5 10.8358 10.8358 10.5 11.25 10.5Z"/></symbol>
@@ -85,7 +86,7 @@
     <section id="empty" class="home">
       <div class="opencard">
         <div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg></div>
-        <div class="grow"><b>폴더 불러오기</b><div class="sub">스캔한 사진이 있는 폴더를 열어요 · JPG · TIFF · PNG · WebP · 원본은 바꾸지 않아요</div></div>
+        <div class="grow"><b>폴더 불러오기</b><div class="sub">스캔한 사진이 있는 폴더를 열거나 창에 끌어다 놓으세요 · JPG · TIFF · PNG · WebP</div></div>
         <button class="btn pro" type="button" data-act="neg" title="스트립 스캔을 컷별로 나누고, 네거티브를 양화로 반전해요 (별도 창)">네거 변환 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
         <button class="btn pri" type="button" data-act="open">폴더 열기 <kbd>Ctrl+O</kbd></button>
       </div>
@@ -139,13 +140,13 @@
         <button class="abbtn" type="button" id="selAll"><svg class="ic" aria-hidden="true"><use href="#i-select-all"/></svg>전체 선택</button>
         <button class="abbtn" type="button" id="selNone"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>선택 해제</button>
         <button class="abbtn" type="button" id="editBtn" disabled title="선택한 사진의 제목 · 등급 · 조리개 · 셔터 · 촬영 일시를 따로 고쳐요 (사진을 더블클릭해도 돼요)"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>값 고치기</button>
-        <button class="abbtn" type="button" id="exclBtn" disabled title="선택한 사진을 이번 작업(EXIF 쓰기 · 파일명 · 내보내기 · 업로드)에서 빼요"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span class="lb">제외</span></button>
+        <button class="abbtn" type="button" id="exclBtn" disabled title="선택한 사진을 이번 작업(EXIF 쓰기 · 파일명 · 내보내기 · 업로드)에서 빼요. 파일은 지우지 않아요"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg><span class="lb">제외</span></button>
         <button class="abbtn" type="button" id="copyDown" hidden><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>첫 행 값 아래로 복사</button>
         <button class="abbtn pro" type="button" id="memoBtn" title="휴대폰 등에 적어 둔 컷별 기록(CSV · JSON)을 각 사진에 맞춰 채워요">촬영 메모 불러오기 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
         <span class="ab-sep"></span>
         <div class="seg icons" role="group" aria-label="보기">
           <button type="button" id="viewGrid" aria-pressed="true" title="그리드" aria-label="그리드"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
-          <button type="button" id="viewTable" aria-pressed="false" title="36컷 숫자를 빠르게 넣을 때" aria-label="표"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+          <button type="button" id="viewTable" aria-pressed="false" title="36컷 숫자를 빠르게 넣을 때 (Enter 로 아래 칸, 엑셀에서 붙여넣기)" aria-label="표"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
         </div>
       </div>
     </section>
@@ -171,7 +172,7 @@
         <h3 class="isec">촬영</h3>
         <div class="two">
           <div><label class="lab" for="iso">노출 ISO <span id="push" class="accent"></span></label><input id="iso" class="in mono" type="number" min="1" max="25600"></div>
-          <div><label class="lab" for="date">촬영일</label><input id="date" class="in mono" type="date"></div>
+          <div><label class="lab" for="date">촬영일</label><input id="date" class="in mono" type="date" title="비워 두면 촬영일을 쓰지 않아요 (파일에 있던 날짜는 그대로)"></div>
         </div>
         <h3 class="isec">설명</h3>
         <label class="lab" for="title">제목 (기본)</label>
@@ -192,7 +193,6 @@
         <h2 id="insHead" class="h2"></h2>
         <details id="infoBox"><summary>파일 정보</summary><dl class="kv" id="info"></dl></details>
         <div class="rollsum"><span id="rollSum"></span><button type="button" class="link" id="toRoll">롤 편집</button></div>
-        <p class="muted small">비우면 롤 값을 써요. 여러 장을 골랐다면 입력한 값이 모두에 들어가요.</p>
         <label class="lab" for="pTitle">제목</label>
         <input id="pTitle" class="in">
         <span class="lab">등급</span>
@@ -229,19 +229,22 @@
 <!-- ============================================================ 2 파일명 · 폴더 -->
 <section class="page" id="page1" hidden>
   <main class="main">
+    <div class="nofolderbox"><div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg></div>
+      <b>먼저 사진 폴더를 열어 주세요</b><p class="muted small nomargin">폴더를 창에 끌어다 놓아도 돼요</p>
+      <button class="btn pri" type="button" data-act="open">폴더 열기 <kbd>Ctrl+O</kbd></button></div>
     <section>
-      <div class="nofolder" hidden><p class="muted">1단계에서 폴더를 불러오세요</p></div>
       <div class="f2top">
         <span class="pill ok" id="f2Pill"><svg class="ic sm" aria-hidden="true"><use id="f2PillIc" href="#i-check"/></svg><span id="f2PillT">이름 충돌 없음</span></span>
         <span class="faint small" id="f2Sum"></span>
+        <span class="warn small" id="f2Warn" hidden></span>
       </div>
       <div class="f2list" id="renameRows" role="listbox" aria-multiselectable="true" aria-label="사진 이름 미리보기"></div>
       <p id="msg1" class="msg" role="status"></p>
       <div class="actbar" id="f2Bar" role="toolbar" aria-label="선택한 사진">
         <span class="ab-n" id="f2Sub"></span>
         <button class="abbtn" type="button" id="f2All"><svg class="ic" aria-hidden="true"><use href="#i-select-all"/></svg>전체 선택</button>
-        <button class="abbtn" type="button" id="f2Excl" disabled title="선택한 사진을 이번 작업에서 빼요 (1단계와 같이 적용돼요)"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>제외</button>
-        <button class="abbtn" type="button" id="f2Incl" disabled><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>다시 포함</button>
+        <button class="abbtn" type="button" id="f2Excl" disabled title="선택한 사진을 이번 작업에서 빼요 (1단계와 같이 적용돼요). 파일은 지우지 않아요"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg>제외</button>
+        <button class="abbtn" type="button" id="f2Incl" disabled><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>다시 포함</button>
       </div>
     </section>
   </main>
@@ -270,6 +273,7 @@
     </div>
     <div class="insp-foot">
       <button class="btn pri" type="button" id="orgBtn" disabled>이름 바꾸고 정리</button>
+      <button class="btn ghost" type="button" id="f2Next" data-go="2" hidden>다음: 보정<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     </div>
   </aside>
 </section>
@@ -277,11 +281,14 @@
 <!-- ============================================================ 3 보정 -->
 <section class="page" id="page2" hidden>
   <main class="main editmain">
+    <div class="nofolderbox"><div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg></div>
+      <b>먼저 사진 폴더를 열어 주세요</b><p class="muted small nomargin">폴더를 창에 끌어다 놓아도 돼요</p>
+      <button class="btn pri" type="button" data-act="open">폴더 열기 <kbd>Ctrl+O</kbd></button></div>
     <div class="titleblock">
-      <div class="names"><h1 class="title">보정</h1><div id="eName" class="sub">1단계에서 폴더를 불러오세요</div></div>
+      <div class="names"><h1 class="title">보정</h1><div id="eName" class="sub"></div></div>
       <span class="grow"></span>
-      <button class="btn" type="button" id="ePrev" title="이전 사진"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg>이전 사진</button>
-      <button class="btn" type="button" id="eNext" title="다음 사진">다음 사진<svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button class="btn" type="button" id="ePrev" title="이전 사진 (←)"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg>이전 사진</button>
+      <button class="btn" type="button" id="eNext" title="다음 사진 (→)">다음 사진<svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
     <p id="eHint" class="hint" hidden></p>
     <div class="panel grow">
@@ -300,7 +307,7 @@
         <div class="viewer" id="viewer">
           <canvas id="eCanvas"></canvas>
           <canvas id="eGrid" class="overlay"></canvas>
-          <p id="eEmpty" class="muted">1단계에서 폴더를 불러오세요</p>
+          <p id="eEmpty" class="muted"></p>
         </div>
       </div>
     </div>
@@ -322,7 +329,7 @@
   </main>
   <aside class="insp wide">
     <div class="insp-body pt">
-      <div class="row"><h2 class="title">이 사진 보정</h2><span class="grow"></span><span id="eChip" class="chip">원본</span></div>
+      <div class="row"><h2 class="title">이 사진 보정</h2><span class="grow"></span><span id="eChip" class="chip">원본</span><button class="icbtn" type="button" id="undoAdj" disabled title="마지막 보정 되돌리기 (Ctrl+Z)" aria-label="마지막 보정 되돌리기"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg></button></div>
 
       <details class="sec" open id="sec0">
         <summary><span>① 수평 · 회전</span><span class="status" id="angleStatus"></span><label class="sectog chk sw" title="이 구역 켜기 · 끄기"><input type="checkbox" data-sec="geo" checked aria-label="수평 · 회전 적용"></label></summary>
@@ -376,7 +383,7 @@
       </div>
       <div class="grid2">
         <button class="btn sm" type="button" id="resetAdj">이 사진 초기화</button>
-        <button class="btn sm" type="button" id="nextPhoto">다음 사진<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+        <button class="btn sm chipon" type="button" id="applyMany" title="이 사진의 보정 값, 또는 자동 레벨을 여러 장에 한 번에 넣어요">여러 장에 적용…</button>
       </div>
       <button class="btn pri" type="button" data-go="3">다음: 내보내기<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     </div>
@@ -385,65 +392,41 @@
 
 <!-- ============================================================ 4 내보내기 -->
 <section class="page" id="page3" hidden>
-  <main class="main">
-    <section>
-      <div class="titleblock">
-        <div><h1 class="title">내보내기</h1><div class="sub">카페 · SNS · 인화용 크기로 저장해요</div></div>
-      </div>
-      <div class="xpv" id="xPv" hidden>
-        <img id="xPvImg" alt="">
-        <div class="xov"><span id="xOvFrom"></span><b id="xOvTo"></b></div>
-        <div class="xnote">원본은 그대로 두고 새로 저장해요</div>
-      </div>
-      <div class="stats v6-off">
-        <div class="stat-card accent"><span class="k">내보낼 사진</span><span class="v" id="xStN">—</span><span class="s" id="xStNSub"></span></div>
-        <div class="stat-card"><span class="k">크기</span><span class="v" id="xStSize">—</span><span class="s" id="xStSizeSub"></span></div>
-        <div class="stat-card"><span class="k">형식</span><span class="v" id="xStFmt">—</span><span class="s" id="xStFmtSub"></span></div>
-        <div class="stat-card"><span class="k">보정 적용</span><span class="v" id="xStAdj">—</span><span class="s" id="xStAdjSub"></span></div>
-      </div>
-      <div class="panel grow">
-        <div class="phead">
-          <div><h2>내보내기 설정</h2><div class="sub" id="xPresetSub"></div></div>
-          <span class="grow"></span>
-          <div class="presets" id="xPresets" role="radiogroup" aria-label="내보내기 프리셋"></div>
-        </div>
-        <div class="pbody">
-        <div class="grid2 top">
-        <div class="col">
-      <fieldset class="box">
-        <legend>크기</legend>
-        <div class="formrow"><label class="muted" for="xEdge">긴 변</label>
-          <div class="row nowrap"><input id="xEdge" class="in mono w120" type="number" min="0" max="20000" step="10"><span class="muted">px · 0 = 원본 크기</span></div></div>
-        <div class="formrow"><span></span><label class="chk"><input type="checkbox" id="xNoUp" checked> 원본보다 크게 확대하지 않기</label></div>
-      </fieldset>
-      <fieldset class="box">
-        <legend>저장</legend>
-        <div class="formrow"><label class="muted" for="xSuffix">파일명 접미사</label><input id="xSuffix" class="in w160 mono" value="_web"></div>
-        <div class="formrow"><label class="muted" for="xOut">저장 위치</label><div class="row nowrap"><input id="xOut" class="in" placeholder="저장 폴더"><button class="btn sm" type="button" id="xPick">찾기</button></div></div>
-      </fieldset>
-        </div>
-        <div class="col">
-      <fieldset class="box">
-        <legend>형식 · 메타데이터</legend>
-        <div class="formrow"><label class="muted" for="xFmt">파일 형식</label><select id="xFmt" class="in w160"></select></div>
-        <div class="formrow"><label class="muted" for="xQ">품질</label><div class="row nowrap"><input type="range" id="xQ" min="50" max="100" value="85"><span id="xQv" class="mono">85</span></div></div>
-        <div class="formrow"><span></span><label class="chk"><input type="checkbox" id="xMeta" checked> EXIF 유지 (ExifTool로 원본 정보 복사)</label></div>
-        <div class="formrow"><span></span><label class="chk"><input type="checkbox" id="xAdj" checked> 사진별 보정 적용 (3단계)</label></div>
-      </fieldset>
-        </div>
-        </div>
-        </div>
-      </div>
-    </section>
+  <main class="main xmain">
+    <div class="nofolderbox"><div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg></div>
+      <b>먼저 사진 폴더를 열어 주세요</b><p class="muted small nomargin">폴더를 창에 끌어다 놓아도 돼요</p>
+      <button class="btn pri" type="button" data-act="open">폴더 열기 <kbd>Ctrl+O</kbd></button></div>
+    <div class="titleblock">
+      <div class="names"><h1 class="title">내보내기</h1><div id="xName" class="sub"></div></div>
+      <span class="grow"></span>
+      <button class="btn" type="button" id="xPrev" title="이전 사진 (←)"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg>이전 사진</button>
+      <button class="btn" type="button" id="xNext" title="다음 사진 (→)">다음 사진<svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+    </div>
+    <div class="xpv" id="xPv">
+      <img id="xPvImg" alt="">
+      <div class="xov" id="xOv"><span id="xOvFrom"></span><b id="xOvTo"></b></div>
+      <div class="xnote" id="xNote"></div>
+    </div>
   </main>
-  <aside class="insp">
-    <div class="insp-body pt">
-      <p class="lab">예상 결과</p>
-      <pre id="xSummary" class="summary"></pre>
-      <p class="muted small">카페 업로드 용량 제한은 API 테스트 후 프리셋에 반영합니다.</p>
+  <aside class="insp wide">
+    <div class="insp-body">
+      <h3 class="isec">프리셋</h3>
+      <div class="xpresets" id="xPresets" role="radiogroup" aria-label="내보내기 프리셋"></div>
+      <button class="link left small" type="button" id="xSavePreset">+ 지금 설정을 내 프리셋으로 저장</button>
+      <h3 class="isec">크기 · 형식</h3>
+      <div class="f2field"><label class="lab" for="xEdge">긴 변</label><div class="row nowrap"><input id="xEdge" class="in mono" type="number" min="0" max="20000" step="10"><span class="faint small">px · 0 = 원본</span></div></div>
+      <label class="chk"><input type="checkbox" id="xNoUp" checked> 원본보다 크게 확대하지 않기</label>
+      <div class="f2field"><label class="lab" for="xFmt">파일 형식</label><select id="xFmt" class="in"></select></div>
+      <div class="f2field"><label class="lab" for="xQ">품질</label><div class="row nowrap"><input type="range" id="xQ" min="50" max="100" value="85"><span id="xQv" class="mono">85</span></div></div>
+      <label class="chk"><input type="checkbox" id="xAdj" checked> 사진별 보정 적용 (3단계)</label>
+      <label class="chk"><input type="checkbox" id="xMeta" checked> EXIF 유지</label>
+      <h3 class="isec">저장</h3>
+      <div class="f2field"><label class="lab" for="xSuffix">이름 뒤에</label><input id="xSuffix" class="in mono" value="_web"></div>
+      <div class="f2field"><label class="lab" for="xOut">저장 위치</label><div class="row nowrap"><input id="xOut" class="in" placeholder="저장 폴더"><button class="btn sm" type="button" id="xPick">찾기</button></div></div>
       <div id="xResult" class="result" hidden></div>
     </div>
     <div class="insp-foot">
+      <p id="xSummary" class="muted small nomargin"></p>
       <div id="prog3" class="prog" hidden>
         <div class="bar"><div></div></div>
         <p class="small ptext"></p>
@@ -563,7 +546,7 @@
 
 <!-- ============================================================ 창 -->
 <dialog id="saveDlg" class="save" aria-labelledby="svTitle">
-  <div class="savehead"><div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use href="#i-folder"/></svg></div>
+  <div class="savehead"><div class="oc-ic"><svg class="ic lg" aria-hidden="true"><use id="svIcon" href="#i-folder"/></svg></div>
     <div class="grow"><h2 id="svTitle"></h2><p id="svSub" class="muted small nomargin"></p></div>
     <button class="icbtn" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <div class="svstats" id="svStats"></div>
@@ -587,13 +570,15 @@
 
 <dialog id="editDlg" class="edit" aria-labelledby="editTitle">
   <div class="edithead"><h2 id="editTitle">선택한 사진 값 고치기</h2><span class="faint" id="editN"></span><span class="grow"></span>
+    <button class="btn sm" type="button" id="editPrev" title="이전 사진 (Alt+← · Shift+Enter)"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg>이전</button>
+    <button class="btn sm" type="button" id="editNext" title="다음 사진 (Alt+→ · Enter)">다음<svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     <button class="icbtn" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <div class="editwrap">
     <aside class="editlist"><p class="faint small" data-mac-ctrl>클릭하면 그 사진만, Ctrl 을 누르고 클릭하면 여러 장</p><div id="editList" role="listbox" aria-label="사진" aria-multiselectable="true"></div></aside>
     <div class="editmid" id="editMid"></div>
     <div class="editside" id="editSide"></div>
   </div>
-  <div class="editfoot"><span class="muted small grow">비우면 롤 값을 써요. 여러 장을 골랐다면 입력한 값이 모두에 들어가요. 실제 파일에는 'EXIF 쓰기' 때 기록돼요.</span>
+  <div class="editfoot"><span class="muted small grow">비우면 롤 값을 써요. 여러 장을 골랐다면 입력한 값이 모두에 들어가요. 한 장일 때 Enter 를 누르면 다음 사진의 같은 칸으로 가요.</span>
     <button class="btn pri" type="button" data-close>완료</button></div>
 </dialog>
 
@@ -713,6 +698,9 @@
         <ul class="helplist">
           <li>'롤 전체' 값은 제외하지 않은 모든 사진에 들어가요.</li>
           <li>사진마다 다른 값(제목 · 등급 · 조리개 · 셔터 · 촬영 일시)은 사진을 골라 [값 고치기]를 누르거나 사진을 두 번 클릭해요.</li>
+          <li>넣은 값은 사진 폴더의 .stillplus.json 에 바로 저장돼서, 쓰기 전에 앱을 닫아도 남아 있어요. 사진 파일에는 [EXIF 쓰기]를 눌러야 들어가요.</li>
+          <li>롤 촬영일을 넣으면 파일에 있던 날짜보다 먼저예요. 비워 두면 파일의 날짜를 그대로 둬요.</li>
+          <li>표 보기에서는 Enter 로 아래 칸으로 가고, 엑셀에서 복사한 여러 칸을 붙여넣을 수 있어요.</li>
           <li>자주 쓰는 카메라 · 렌즈 · 필름은 프리셋으로, 함께 쓰는 묶음은 '내 조합'으로 저장해요.</li>
           <li>[원본 백업 후 쓰기]를 켜면 바꾸기 전 원본을 _original 폴더에 남겨요.</li>
           <li>설정 › 일반의 '작가 / 저작권'은 모든 사진에 함께 들어가요.</li>
@@ -727,12 +715,14 @@
         <h3 id="hs2">3 · 보정</h3>
         <ul class="helplist">
           <li>수평(자동 · 미세 조정 · 격자), 90° 회전 · 좌우 반전, 톤 커브(자동 레벨 · 스포이트), 색온도 · 채도를 맞춰요.</li>
+          <li>[여러 장에 적용…]으로 이 사진의 값이나 자동 레벨을 고른 사진 · 전체 사진에 한 번에 넣어요. 필름 스트립에서 Ctrl 또는 Shift 를 누르고 클릭하면 여러 장을 골라요.</li>
           <li>구역마다 켜고 끄는 스위치가 있어요. 끄면 값은 남겨 두고 미리보기와 내보내기에서만 빠져요.</li>
           <li>보정 값은 사진 폴더의 .stillplus.json 에 저장돼요. 원본 사진은 바뀌지 않아요.</li>
         </ul>
         <h3 id="hs3">4 · 내보내기</h3>
         <ul class="helplist">
           <li>긴 변 크기 · 형식(JPEG · PNG · TIFF · WebP) · 품질을 고르고 저장 폴더를 정해요.</li>
+          <li>마지막에 쓴 설정을 기억해요. 자주 쓰는 설정은 내 프리셋으로 저장해요.</li>
           <li>EXIF 유지와 보정 적용을 켜고 끌 수 있어요. 원본은 그대로 두고 새 파일을 만들어요.</li>
         </ul>
       </div>
@@ -743,18 +733,21 @@
           <tr class="hk"><th colspan="2">어느 화면에서나</th></tr>
           <tr><td><kbd>F1</kbd></td><td>도움말</td></tr>
           <tr><td><kbd>Ctrl+O</kbd></td><td>폴더 열기</td></tr>
+          <tr><td><kbd>Ctrl+Z</kbd></td><td>마지막 작업 되돌리기 (보정 화면에서는 마지막 보정)</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>창 닫기</td></tr>
           <tr class="hk"><th colspan="2">1 · EXIF</th></tr>
           <tr><td><kbd>Ctrl+A</kbd></td><td>사진 모두 고르기</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>고른 사진 풀기</td></tr>
           <tr><td><kbd>Ctrl+클릭</kbd> · <kbd>Shift+클릭</kbd></td><td>여러 장 고르기</td></tr>
           <tr><td>두 번 클릭</td><td>그 사진 값 고치기</td></tr>
+          <tr><td><kbd>Enter</kbd> · <kbd>Shift+Enter</kbd></td><td>표: 아래 · 위 칸 / 값 고치기 창: 다음 · 이전 사진</td></tr>
+          <tr><td><kbd>Alt+←</kbd> · <kbd>Alt+→</kbd></td><td>값 고치기 창: 이전 · 다음 사진</td></tr>
           <tr class="hk"><th colspan="2">2 · 파일명 · 폴더</th></tr>
           <tr><td><kbd>Alt+←</kbd> · <kbd>Alt+→</kbd></td><td>템플릿 항목 순서 바꾸기</td></tr>
           <tr><td><kbd>Delete</kbd></td><td>템플릿 항목 빼기</td></tr>
           <tr><td><kbd>Ctrl+클릭</kbd> · <kbd>Shift+클릭</kbd></td><td>여러 줄 고르기</td></tr>
           <tr class="hk"><th colspan="2">3 · 보정</th></tr>
-          <tr><td><kbd>←</kbd> · <kbd>→</kbd></td><td>이전 · 다음 사진</td></tr>
+          <tr><td><kbd>←</kbd> · <kbd>→</kbd></td><td>이전 · 다음 사진 (내보내기에서도)</td></tr>
           <tr><td><kbd>Delete</kbd></td><td>고른 커브 점 지우기 (점을 두 번 클릭해도)</td></tr>
         </table>
         <p class="dnote"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>Mac 에서는 Ctrl 대신 ⌘ 를 눌러요.</span></p>
@@ -855,6 +848,25 @@
 <div id="updToast" class="updtoast" role="status" hidden><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span id="updToastText"></span>
   <button class="btn sm pri" type="button" id="updToastGo">보기</button><button class="icbtn sm" type="button" id="updToastX" aria-label="닫기"><svg class="ic sm" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 
+<dialog id="applyDlg" class="apply" aria-labelledby="apTitle">
+  <div class="dhead"><div class="grow"><h2 id="apTitle">여러 장에 적용</h2><p class="muted small nomargin">원본 사진은 바뀌지 않아요. 적용한 뒤 바로 되돌릴 수 있어요.</p></div>
+    <button class="icbtn" type="button" data-close aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="dbody">
+    <p class="lab">무엇을</p>
+    <label class="chk"><input type="radio" name="apWhat" value="copy" checked> <span>이 사진의 보정 값 <span class="faint" id="apDesc"></span></span></label>
+    <div class="apparts" id="apParts">
+      <label class="chk"><input type="checkbox" value="tone" checked> 톤 · 커브</label>
+      <label class="chk"><input type="checkbox" value="color" checked> 색</label>
+      <label class="chk"><input type="checkbox" value="geo"> 수평 · 회전</label>
+    </div>
+    <label class="chk"><input type="radio" name="apWhat" value="auto"> <span>사진마다 자동 레벨 <span class="faint">밝기를 사진별로 따로 맞춰요</span></span></label>
+    <p class="lab">어디에</p>
+    <label class="chk"><input type="radio" name="apWhere" value="sel"> <span id="apSel"></span></label>
+    <label class="chk"><input type="radio" name="apWhere" value="all"> <span id="apAll"></span></label>
+    <p class="dnote" id="apNote" hidden><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span></span></p>
+  </div>
+  <div class="dfoot"><span class="grow"></span><button class="btn" type="button" data-close>취소</button><button class="btn pri" type="button" id="apGo"></button></div>
+</dialog>
 <dialog id="kitDlg">
   <form method="dialog">
     <h2>내 조합 저장</h2>

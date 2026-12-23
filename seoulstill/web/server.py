@@ -8,6 +8,7 @@
   GET  /thumb/<번호>?t=..&w=    사진 썸네일 JPEG
   GET  /fthumb/<키>?t=..&w=     등록한 파일(업로드 목록 등) 썸네일
   GET  /preview/<번호>?t=..     3단계 보정용 미리보기 원본 (긴 변 1600)
+  GET  /adjusted/<번호>?t=..    보정을 적용한 미리보기 (4단계)
   GET  /neg/<src|after>?t=..    네거 변환 미리보기
   POST /api/<이름>              JSON 요청 · 응답 (헤더 X-Token)
 
@@ -25,7 +26,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .api_edit import EditApi
-from .api_exif import ExifApi, frame_from_photo, frame_json, parse_when  # noqa: F401 - 예전 이름 그대로 쓸 수 있게
+from .api_exif import ExifApi, frame_json, parse_when  # noqa: F401 - 예전 이름 그대로 쓸 수 있게
 from .api_export import ExportApi
 from .api_files import FilesApi
 from .api_tools import ToolsApi
@@ -115,6 +116,8 @@ def make_server(backend: Backend, port: int = 0):
                     return self._send(200, backend.file_thumb(m.group(1), w), "image/jpeg", cache=True)
                 if m := re.fullmatch(r"/preview/(\d+)", u.path):
                     return self._send(200, backend.preview_bytes(int(m.group(1))), "image/jpeg", cache=True)
+                if m := re.fullmatch(r"/adjusted/(\d+)", u.path):
+                    return self._send(200, backend.adjusted_bytes(int(m.group(1))), "image/jpeg")
                 if PRO_ENABLED and (m := re.fullmatch(r"/neg/(src|after)", u.path)):
                     return self._send(200, backend.neg_image(m.group(1)), "image/jpeg")
             except Exception:  # noqa: BLE001

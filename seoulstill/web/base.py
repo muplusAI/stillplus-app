@@ -16,7 +16,7 @@ from datetime import date
 from pathlib import Path
 
 from .. import i18n
-from ..core import history, sidecar, updates
+from ..core import history, rollstate, sidecar, updates
 from ..core.exiftool import ExifTool, ExifToolNotFound
 from ..core.models import FrameInfo, RollInfo
 from ..core.presets import PresetStore, config_dir
@@ -76,6 +76,9 @@ class Core:
         self.updates = updates.Checker()     # 업데이트 확인 (뒤에서 도는 확인은 __main__ 이 start)
         self._thumbs: dict[tuple, bytes] = {}
         self._files: dict[str, Path] = {}     # 썸네일로 보여 줄 수 있는 파일 (업로드 목록 등) — 아무 파일이나 열지 않게
+        self.frames_touched = False           # 사진별 값을 사용자가 넣었는지 (넣었을 때만 저장)
+        self.roll_dirty = False               # 롤 값이 바뀌어 저장해야 하는지
+        self._save_timer: threading.Timer | None = None
         self.window = None                    # pywebview 창
         self.load_count = 0
 
@@ -89,8 +92,32 @@ class Core:
             history.save(self.folder, self.history)
 
     def save_adjustments(self) -> None:
+        """보정 · 제외 · 1단계에서 넣은 값을 .stillplus.json 에. 넣은 값이 없으면 보정 · 제외만."""
         with self.lock:
-            sidecar.save(self.photos)
+            if self.roll_dirty and self.folder:
+                sidecar.set_key(self.folder, "roll", rollstate.clean_roll(self.roll_req))
+                self.roll_dirty = False
+            sidecar.save(self.photos, [rollstate.frame_to_dict(f) for f in self.frames] if self.frames_touched else None)
+
+    def schedule_save(self) -> None:
+        """값이 계속 바뀌는 동안은 미루고, 잠깐 멈췄을 때 한 번만 저장."""
+        if self._save_timer:
+            self._save_timer.cancel()
+        self._save_timer = threading.Timer(0.8, self.save_adjustments)
+        self._save_timer.daemon = True
+        self._save_timer.start()
+
+    def flush_save(self) -> None:
+        """미뤄 둔 저장이 있으면 지금 저장 (다른 폴더를 열기 전 · 단계를 옮길 때)."""
+        t, self._save_timer = self._save_timer, None
+        if t:
+            t.cancel()
+            self.save_adjustments()
+
+    def sync_photos(self) -> None:
+        """사진별 촬영일 · 제목을 Photo 에도 — 파일명 · 폴더 정리가 EXIF 쓰기와 같은 값을 쓰게."""
+        for p, f in zip(self.photos, self.frames):
+            p.own_date, p.own_title = f.shot_date, f.title
 
     def targets(self) -> list:
         return [p for p in self.photos if not p.excluded]
@@ -112,8 +139,13 @@ class Core:
                         rating=r.get("rating"))
 
     def api_roll(self, req):
-        self.roll_req = dict(req.get("roll") or {})
-        return {}
+        """save = 사용자가 바꾼 값 (폴더에 저장). 사진마다 '쓴 뒤 값이 바뀌었는지' 표시를 돌려준다."""
+        with self.lock:
+            self.roll_req = dict(req.get("roll") or {})
+            if req.get("save") and self.folder:
+                self.roll_dirty = True
+                self.schedule_save()
+            return {"st": [self.mark(i)[0] for i in range(len(self.photos))]}
 
     # ------------------------------------------------------------ 뒤에서 도는 작업
     def start_job(self, name: str, fn, total: int = 0) -> Job:

@@ -4,7 +4,7 @@
 
 const Files = (() => {
   let TOKENS = [], tokens = ["date", "frame", "title"], destFor = null, destLoad = null;
-  let last = null, sel = [], anchor = null, seq = 0, timer = null, dragFrom = null;
+  let last = null, done = false, sel = [], anchor = null, seq = 0, timer = null, dragFrom = null;
   const PICK = "__pick";
   const msg = (t, ok) => { const m = $("msg1"); m.textContent = t || ""; m.style.color = ok ? "var(--ok)" : ""; };
   const name = (k) => (TOKENS.find(([t]) => t === k) || [k, k])[1];
@@ -82,6 +82,9 @@ const Files = (() => {
     $("orgBox").classList.toggle("off", !orgOn());
     const b = $("orgBtn");
     b.textContent = !orgOn() ? T("이름 바꾸기 · {0}장", j.changed) : isCopy() ? T("새 이름으로 복사 · {0}장", j.changed) : T("이름 바꾸고 정리 · {0}장", j.changed);
+    $("f2Warn").hidden = !j.scandate;
+    $("f2Warn").textContent = j.scandate ? T("촬영일이 없는 {0}장은 이름에 스캔일(파일 날짜)을 써요 — 1단계에서 촬영일을 넣어 주세요", j.scandate) : "";
+    $("f2Next").hidden = !(done || (!j.changed && !bad && j.same));   // 정리를 마쳤거나 바꿀 것이 없을 때만
     b.disabled = !j.changed || bad || (orgOn() && !j.on);
     bar();
   }
@@ -151,11 +154,12 @@ const Files = (() => {
       rightTitle: T("저장 위치"), tree,
       warn: !on ? T("작업 기록에서 언제든 되돌릴 수 있어요.")
         : copy ? T("원본은 이름도 위치도 그대로 둬요. 작업 기록에서 되돌리면 만든 사본을 지워요.")
-          : T("이동이라 원래 폴더 {0} 에서는 사진이 빠져요. 저장한 뒤에도 상단 작업 기록에서 되돌릴 수 있어요.", j.src_dir),
-      ok: $("orgBtn").textContent, skipKey: on ? (copy ? "files_copy" : "files") : "rename",
+          : (j.unwritten ? T("아직 EXIF 에 쓰지 않은 사진이 {0}장 있어요. 옮기면 카메라 · 필름 같은 롤 값은 따라가지 않으니, 1단계에서 먼저 [EXIF 쓰기]를 하는 게 좋아요.", j.unwritten) + " " : "") + T("이동이라 원래 폴더 {0} 에서는 사진이 빠져요. 저장한 뒤에도 상단 작업 기록에서 되돌릴 수 있어요.", j.src_dir),
+      ok: $("orgBtn").textContent, skipKey: j.unwritten ? null : on ? (copy ? "files_copy" : "files") : "rename",
     });
     if (!ok) return;
     const r = await api("files_do", req());
+    done = !r.error;
     if (r.state) App.setState(r.state);
     if (r.msg) { msg(r.msg, true); App.status(r.msg, "ok"); }
     sel = []; plan();
@@ -179,11 +183,10 @@ const Files = (() => {
     },
     async enter() {
       const st = App.state;
-      $("page1").querySelector(".nofolder").hidden = !!(st && st.photos.length);
       if (st && (destFor !== st.path || destLoad !== st.load)) {
         const j = await api("files_init");       // 폴더를 새로 불러왔으면 대상 폴더 목록도 다시
         if (destFor !== st.path) fillDest(j.dests, j.dest);
-        destFor = st.path; destLoad = st.load; sel = [];
+        destFor = st.path; destLoad = st.load; sel = []; done = false;
       }
       plan();
     },

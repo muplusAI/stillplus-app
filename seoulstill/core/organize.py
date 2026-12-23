@@ -23,9 +23,9 @@ class MovePlan:
 
 
 def _date(photo: Photo, basis: str, roll: RollInfo | None = None):
-    """촬영일 기준: EXIF 촬영일, 없으면 1단계 롤 촬영일 (파일명 '촬영일' 항목과 같은 날짜가 되게)."""
+    """촬영일 기준: 사진에 따로 넣은 날짜 → 1단계 롤 촬영일 → EXIF 촬영일 (파일명 '촬영일' 항목 · EXIF 쓰기와 같은 순서)."""
     if basis == "shot":
-        return photo.shot_date or (roll.start if roll else None)
+        return photo.own_date or (roll.start if roll else None) or photo.shot_date
     return photo.mtime.date()
 
 

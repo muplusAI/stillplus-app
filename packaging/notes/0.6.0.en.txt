@@ -1,0 +1,5 @@
+• Your entries are saved right away, even if you close the app before writing EXIF.
+• See what will change before writing EXIF. The camera and date are no longer filled in by guesswork.
+• Apply adjustments to many photos at once. Undo with Ctrl+Z.
+• Export settings are all visible, and your last settings and own presets are remembered.
+• Enter moves down in the table, and you can open a folder by dropping it on the window.

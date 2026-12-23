@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..core.imaging import ExportSettings, export_one, target_size
+from .. import i18n
 from ..i18n import tr
 
 PRESETS = [
@@ -25,15 +26,52 @@ def _settings(req) -> ExportSettings:
 class ExportApi:
     def api_export_init(self, _):
         return {"presets": [{"key": k, "name": n, "desc": d, "edge": e, "q": q} for k, n, d, e, q in PRESETS],
+                "mine": self._my_presets(), "last": self._last_export_settings(),
                 "formats": FORMATS, "out": str(self.folder / "_web") if self.folder else "", "load": self.load_count}
+
+    # ------------------------------------------------------------ 마지막 설정 · 내 프리셋 (저장 위치는 폴더마다 달라 기억하지 않음)
+    @staticmethod
+    def _clean(d: dict) -> dict:
+        s = _settings(d)
+        return {"edge": min(20000, s.long_edge), "no_up": s.no_upscale, "fmt": s.fmt, "quality": s.quality,
+                "meta": s.keep_metadata, "adjust": bool(d.get("adjust", True)), "suffix": s.suffix}
+
+    def _last_export_settings(self) -> dict | None:
+        d = i18n.setting("export_last")
+        try:
+            return self._clean(d) if isinstance(d, dict) else None
+        except (TypeError, ValueError):
+            return None
+
+    @staticmethod
+    def _my_presets() -> list[dict]:
+        return [d for d in (i18n.setting("export_presets", []) or []) if isinstance(d, dict) and d.get("name")]
+
+    def api_export_remember(self, req):
+        i18n.set_setting("export_last", self._clean(req))
+        return {}
+
+    def api_export_preset_save(self, req):
+        name = str(req.get("name") or "").strip()[:40]
+        if not name:
+            return {"error": tr("이름을 넣어 주세요")}
+        mine = [d for d in self._my_presets() if d["name"] != name] + [{"name": name, **self._clean(req)}]
+        i18n.set_setting("export_presets", mine[-12:])
+        return {"mine": self._my_presets()}
+
+    def api_export_preset_remove(self, req):
+        i18n.set_setting("export_presets", [d for d in self._my_presets() if d["name"] != req.get("name")])
+        return {"mine": self._my_presets()}
 
     def api_export_summary(self, req):
         targets = self.targets()
         if not targets:
             return {"n": 0, "text": tr("1단계에서 폴더를 불러오세요.")}
         from PIL import Image
+        k = int(req.get("pos") or 0) % len(targets)      # 미리보기로 보는 사진 (대상 안 순서)
+        cur = targets[k]
         try:
-            with Image.open(targets[0].path) as im:
+            with Image.open(cur.path) as im:
                 w, h = im.size
                 if im.getexif().get(0x0112, 1) in (5, 6, 7, 8):   # 세로로 돌려 찍은 사진
                     w, h = h, w
@@ -41,8 +79,9 @@ class ExportApi:
             w = h = 0
         tw, th = target_size(w, h, _settings(req)) if w else (0, 0)
         edited = sum(1 for p in targets if p.adjust is not None and p.adjust.has_effect())
-        row = next((i for i, p in enumerate(self.photos) if p is targets[0]), None)
-        return {"n": len(targets), "w": w, "h": h, "tw": tw, "th": th, "edited": edited, "row": row,
+        row = next((i for i, p in enumerate(self.photos) if p is cur), None)
+        return {"n": len(targets), "w": w, "h": h, "tw": tw, "th": th, "edited": edited, "row": row, "pos": k,
+                "name": cur.name, "cur_edited": cur.adjust is not None and cur.adjust.has_effect(),
                 "text": tr("대상 {0}장\n예시 {1}×{2} → {3}×{4}").format(len(targets), w, h, tw, th)}
 
     def api_export_run(self, req):

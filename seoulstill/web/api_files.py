@@ -32,6 +32,7 @@ class FilesApi:
         dest = Path((org.get("dest") or "").strip()) if on else None
         copy = on and bool(org.get("copy"))
         roll = self.roll()
+        self.sync_photos()
         targets = self.targets()
         n = len(self.photos)      # 프레임 번호 = 롤 안 순서 (제외해도 실제 컷 번호 그대로)
         dirs = {}
@@ -80,20 +81,25 @@ class FilesApi:
         else:
             new_dirs = []
         return {"items": items, "todo": todo, "on": on, "copy": copy, "dest": dest, "tree": tree, "new_dirs": new_dirs,
-                "nodate": sum(it["state"] == "nodate" for it in items)}
+                "nodate": sum(it["state"] == "nodate" for it in items),
+                "scandate": sum(1 for p in targets if not (p.own_date or roll.start or p.shot_date)) if "date" in tokens else 0}
 
     def api_files_plan(self, req):
         with self.lock:
             if not self.photos:
                 return {"rows": [], "changed": 0}
             P = self._files_plan(req)
+            roll = self.roll()
+            # 넣어 두고 아직 파일에 안 쓴 롤 값 — 다른 폴더로 옮기면 따라가지 않으므로 미리 알린다
+            unwritten = sum(1 for i, p in enumerate(self.photos) if not p.excluded and self.mark(i)[0] != "✓") \
+                if self.et and P["on"] and not P["copy"] and (roll.camera or roll.film or roll.start or roll.title) else 0
         rows = [{"row": it["row"], "src": it["src"], "state": it["state"], "rel": it["rel"],
                  "parts": [[x, t] for x, t in it["parts"]], "dst": it["final"].name if it["final"] else ""}
                 for it in P["items"]]
         ex = next((r for r in rows if r["state"] == "change"), None) or next((r for r in rows if r["parts"]), None)
         cnt = {k: sum(r["state"] == k for r in rows) for k in ("change", "same", "ex", "bad", "nodate")}
         return {"rows": rows, "changed": cnt["change"], "same": cnt["same"], "excluded": cnt["ex"],
-                "conflicts": cnt["bad"], "nodate": cnt["nodate"], "example": ex["parts"] if ex else [],
+                "conflicts": cnt["bad"], "nodate": cnt["nodate"], "scandate": P["scandate"], "unwritten": unwritten, "example": ex["parts"] if ex else [],
                 "on": P["on"], "copy": P["copy"], "tree": "\n".join(P["tree"]), "new_dirs": P["new_dirs"],
                 "src_dir": str(self.folder) if self.folder else "",
                 "dest_dir": str(P["dest"]) if P["dest"] else ""}
@@ -156,6 +162,7 @@ class FilesApi:
     # ------------------------------------------------------------ 이름 바꾸기
     def _rename_plans(self, req):
         tokens = [t for t in req.get("tokens") or [] if t in rename.TOKENS]
+        self.sync_photos()
         return rename.plan_renames(self.targets(), tokens, req.get("sep", "-"), self.roll(), roll_photos=self.photos)
 
     def api_rename_plan(self, req):
@@ -192,6 +199,7 @@ class FilesApi:
         if not dest or not self.photos:
             return {"tree": tr("폴더를 불러오고 대상 폴더를 정하세요."), "count": 0}
         with self.lock:
+            self.sync_photos()
             plans, missing = organize.plan_moves(self.targets(), dest, req.get("struct", "ym"), req.get("basis", "shot"),
                                                  self.roll())
         lines = [Path(dest).name or dest]
@@ -206,6 +214,7 @@ class FilesApi:
         dest = (req.get("dest") or "").strip()
         copy = bool(req.get("copy"))
         with self.lock:
+            self.sync_photos()
             plans, _missing = organize.plan_moves(self.targets(), dest, req.get("struct", "ym"), req.get("basis", "shot"),
                                                   self.roll())
             if not plans:

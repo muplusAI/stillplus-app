@@ -5,19 +5,19 @@
 """
 from __future__ import annotations
 
+import copy
 import io
-import threading
 
 from ..core.curves import PRESETS, apply_dropper, auto_levels
-from ..core.imaging import Adjust, crop_ratio, detect_tilt, open_rgb, rotate
+from ..core.imaging import Adjust, apply_adjust, crop_ratio, detect_tilt, open_rgb, rotate
 from ..i18n import tr
 
 PREVIEW_MAX = 1600
+PART_FIELDS = {"geo": ("rotate", "angle", "flip", "auto_crop"), "tone": ("curves",), "color": ("temperature", "saturation")}
 
 
 class EditApi:
     _edit_cache: tuple | None = None          # (경로, 수정 시각, PIL 이미지)
-    _save_timer: threading.Timer | None = None
 
     def edit_base(self, i: int):
         p = self.photos[i]
@@ -67,17 +67,9 @@ class EditApi:
         with self.lock:
             for r in rows:
                 self.photos[r].adjust = Adjust.from_dict(d) if d else None
-            self._schedule_save()
+            self.schedule_save()
             n = sum(1 for p in self.photos if p.adjust is not None and p.adjust.has_effect())
             return {"rows": [self._edit_row(r) for r in rows], "count": n}
-
-    def _schedule_save(self):
-        """끄는 동안 계속 바뀌므로 잠깐 멈췄을 때 한 번만 .stillplus.json 에 저장."""
-        if self._save_timer:
-            self._save_timer.cancel()
-        self._save_timer = threading.Timer(0.8, self.save_adjustments)
-        self._save_timer.daemon = True
-        self._save_timer.start()
 
     def api_edit_flush(self, _):
         if self._save_timer:
@@ -85,6 +77,79 @@ class EditApi:
             self._save_timer = None
         self.save_adjustments()
         return {}
+
+    # ------------------------------------------------------------ 여러 장에 한 번에
+    def _snapshot(self, rows) -> list:
+        """되돌리기용 — [[번호, 지금 보정 값(없으면 None)], ...]"""
+        return [[r, self.photos[r].adjust.to_dict() if self.photos[r].adjust else None] for r in rows]
+
+    def api_edit_apply(self, req):
+        """한 사진의 보정 값을 여러 장에. parts 에 든 구역(geo · tone · color)만 바꾸고 나머지 값은 그대로 둔다."""
+        src = Adjust.from_dict(req.get("adjust") or {})
+        parts = [x for x in req.get("parts") or [] if x in PART_FIELDS]
+        with self.lock:
+            rows = [r for r in req.get("rows") or [] if 0 <= r < len(self.photos)]
+            undo = self._snapshot(rows)
+            for r in rows:
+                a = self.photos[r].adjust.copy() if self.photos[r].adjust else Adjust()
+                for part in parts:
+                    for k in PART_FIELDS[part]:
+                        setattr(a, k, copy.deepcopy(getattr(src, k)))
+                    a.off = [x for x in a.off if x != part] + ([part] if part in src.off else [])
+                self.photos[r].adjust = None if a.is_identity() else a
+            self.schedule_save()
+            return {"rows": [self._edit_row(r) for r in rows], "undo": undo}
+
+    def api_edit_auto_all(self, req):
+        """사진마다 자동 레벨을 따로 계산해 넣는다 (뒤에서 실행, 화면은 job 으로 확인)."""
+        mode = req.get("mode", "rgb")
+        rows = [r for r in req.get("rows") or [] if 0 <= r < len(self.photos)]
+        photos, load = self.photos, self.load_count
+
+        def work(job):
+            undo, errors = [], []
+            for n, r in enumerate(rows):
+                if job.cancel or self.load_count != load:
+                    break
+                p = photos[r]
+                job.progress(tr("자동 레벨 {0} / {1}").format(n + 1, len(rows)), n)
+                try:
+                    im = open_rgb(p.path)
+                    im.thumbnail((PREVIEW_MAX, PREVIEW_MAX))
+                    curves, _t = auto_levels(im, mode)
+                except Exception as e:  # noqa: BLE001 - 못 여는 사진은 건너뛰고 알려 줌
+                    errors.append(f"{p.name}: {e}")
+                    continue
+                with self.lock:
+                    undo.append([r, p.adjust.to_dict() if p.adjust else None])
+                    a = p.adjust.copy() if p.adjust else Adjust()
+                    a.curves, a.off = curves, [x for x in a.off if x != "tone"]
+                    p.adjust = None if a.is_identity() else a
+            if self.load_count != load:
+                return {"rows": [], "undo": [], "errors": []}
+            with self.lock:
+                self.schedule_save()
+                return {"rows": [self._edit_row(r) for r, _a in undo], "undo": undo, "errors": errors[:5]}
+
+        self.start_job("auto_all", work, total=len(rows))
+        return {"total": len(rows)}
+
+    def api_edit_restore(self, req):
+        with self.lock:
+            rows = []
+            for r, d in req.get("items") or []:
+                if 0 <= r < len(self.photos):
+                    self.photos[r].adjust = Adjust.from_dict(d) if d else None
+                    rows.append(r)
+            self.schedule_save()
+            return {"rows": [self._edit_row(r) for r in rows]}
+
+    def adjusted_bytes(self, i: int) -> bytes:
+        """보정을 적용한 미리보기 (4단계) — 내보낼 때와 같은 계산."""
+        im = apply_adjust(self.edit_base(i), self.photos[i].adjust)
+        buf = io.BytesIO()
+        (im if im.mode in ("RGB", "L") else im.convert("RGB")).save(buf, "JPEG", quality=88)
+        return buf.getvalue()
 
     def api_edit_auto_level(self, req):
         im = self.edit_base(req["row"])

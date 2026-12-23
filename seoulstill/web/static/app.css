@@ -627,10 +627,18 @@ details.sec > summary > .sectog { flex: 0 0 auto; }
 details.sec.off > summary > span:first-child { color: var(--faint); }
 details.sec.off > :not(summary) { opacity: .45; }
 
-/* 4 내보내기 미리보기 (v6) */
-#page3 .main > section > .panel.grow { flex: 0 0 auto; }
-.xpv { position: relative; flex: 0 0 auto; height: clamp(220px, 40vh, 440px); border-radius: var(--radius-panel); background: var(--photo-bg); overflow: hidden; display: grid; place-items: center; box-shadow: var(--shadow); }
+/* 4 내보내기 — 왼쪽 결과 미리보기 · 오른쪽 패널에 설정 */
+.xmain { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.xpv { position: relative; flex: 1 1 auto; min-height: 0; border-radius: var(--radius-panel); background: var(--photo-bg); overflow: hidden; display: grid; place-items: center; box-shadow: var(--shadow); }
 .xpv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.xpresets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.xchip { display: inline-flex; align-items: center; min-height: 30px; border-radius: var(--radius); background: var(--field); }
+.xchip:hover { background: var(--btn-h); }
+.xchip.on { background: var(--accent-bg); }
+.xchip > [role=radio] { min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius); background: none; color: var(--text); cursor: pointer; }
+.xchip.on > [role=radio] { color: var(--accent-text); font-weight: 600; }
+.xchip > [role=radio]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.xchip > .chipx { margin-right: 6px; }
 .xov { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 8px 12px; border-radius: 10px; background: rgba(20,21,25,.82); color: #C9CBD3; font: calc(12px * var(--fz)) var(--mono); }
 .xov b { color: #FF6A45; font-weight: 500; }
 .xnote { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 9px; background: rgba(20,21,25,.82); color: #C9CBD3; font-size: calc(12px * var(--fz)); }
@@ -812,3 +820,31 @@ dialog.help { width: min(820px, 96vw); height: min(640px, 92vh); }
 .helpfoot { gap: 6px; }
 .helpbody h3:target { color: var(--accent-text); }
 .helpbody .flash { color: var(--accent-text); }
+
+/* ================================================================ 0.6.0 */
+/* 폴더를 아직 안 열었을 때 2~4단계 — [폴더 열기]만 */
+.nofolderbox { display: none; }
+body.nofolderyet :is(#page1, #page2, #page3) .insp, body.nofolderyet :is(#page1, #page2, #page3) .main > :not(.nofolderbox) { display: none !important; }
+body.nofolderyet :is(#page1, #page2, #page3) .nofolderbox { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 100%; text-align: center; }
+.nofolderbox b { font-size: calc(15px * var(--fz)); }
+/* 폴더 끌어다 놓기 */
+.dropveil { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(20,21,25,.72); pointer-events: none; }
+.dropveil > div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 56px; border: 2px dashed var(--accent); border-radius: var(--radius-panel); background: var(--panel); color: var(--text); }
+.dropveil .ic { width: 32px; height: 32px; color: var(--accent); }
+.dropveil b { font-size: calc(16px * var(--fz)); }
+.dropveil span { color: var(--muted); font-size: calc(12px * var(--fz)); }
+/* 값 고치기 창 — 메모까지 한 화면에 */
+.editmid { padding-top: 12px; }
+.editmid #photoBox .pv { height: 130px; }
+.editmid #photoBox .pv img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.editmid .lab { margin-top: 8px; }
+.svst.warn b { color: var(--warn); }
+/* 여러 장 고르기 · 적용 */
+.sthumb.multi { box-shadow: 0 0 0 2px var(--accent-text); }
+.sthumb.ex img { opacity: .35; }
+.strip { padding-top: 3px; padding-left: 3px; }
+dialog.apply { width: min(520px, 94vw); padding: 0; }
+dialog.apply .lab { margin: 14px 0 4px; }
+dialog.apply .chk { align-items: center; }
+.apparts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 6px 24px; }
+.apparts.off { opacity: .45; }

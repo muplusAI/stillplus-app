@@ -33,14 +33,14 @@ def token_value(token: str, photo: Photo, index: int, roll: RollInfo | None = No
     """total = 이번에 이름을 바꾸는 사진 수. 프레임 번호 자릿수를 정한다 (99장까지 01, 100장부터 001)."""
     roll = roll or RollInfo()
     if token == "date":
-        d = photo.shot_date or roll.start or photo.mtime.date()
+        d = photo.own_date or roll.start or photo.shot_date or photo.mtime.date()
         return d.strftime("%Y%m%d")
     if token in ("frame", "seq"):          # 'seq'(순번)는 예전 이름 — 프레임과 같음
         width = max(2, len(str(total or index + 1)))
         return f"{index + 1:0{width}d}"
     if token == "title":
-        # 1단계에서 EXIF에 쓴 사진별 제목, 없으면 롤 제목
-        t = str(photo.exif.get("XPTitle") or photo.exif.get("Title") or roll.title or "")
+        # 사진별 제목 → 롤 제목 → 파일에 이미 있는 제목
+        t = str(photo.own_title or roll.title or photo.exif.get("XPTitle") or photo.exif.get("Title") or "")
         t = re.sub(r"\s+", "_", _INVALID.sub("", t).strip())       # 공백은 '_' 로 (봄 산책 → 봄_산책)
         return t[:TITLE_MAX].strip("._")
     if token == "film":
@@ -53,7 +53,7 @@ def token_value(token: str, photo: Photo, index: int, roll: RollInfo | None = No
                 break
         return _clean(name)
     if token == "camera":
-        model = photo.exif.get("Model") or (roll.camera.model if roll.camera else "")
+        model = ((roll.camera.model or roll.camera.name) if roll.camera else "") or photo.exif.get("Model") or ""
         return _clean(str(model))
     if token == "lens":
         if roll.lens and roll.lens.focal_length:

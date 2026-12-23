@@ -21,7 +21,7 @@ def test_legacy_sidecar_read_then_migrated_on_save(tmp_path):
                                "uploads": [{"at": "2026-01-01"}]}, ensure_ascii=False), encoding="utf-8")
     assert sidecar.path_of(tmp_path) == old
     # 읽기: 보정 · 작업 기록 · 업로드 기록 그대로
-    assert sidecar.load_into(photos) == 1 and photos[0].adjust.temperature == 15
+    assert sidecar.load_into(photos) == {} and photos[0].adjust.temperature == 15
     assert sidecar.read_doc(tmp_path)["history"][0]["kind"] == "rename"
     assert sidecar.uploads(tmp_path) == [{"at": "2026-01-01"}]
     # 저장: 새 이름으로, 예전 파일은 사라짐, 다른 항목도 그대로 따라옴

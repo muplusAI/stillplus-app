@@ -6,6 +6,11 @@ name: 빌드 (Windows · Mac)
 
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: "Mac 도 함께 만들기 (기본은 Windows 만)"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -79,6 +84,7 @@ jobs:
           if-no-files-found: ignore
 
   mac:
+    if: ${{ inputs.mac }}      # Actions 화면에서 'Mac 도 함께'를 켰을 때만 (2026-12-23: 0.6.0 은 Windows 만)
     runs-on: macos-15          # Apple Silicon (macos-latest 가 서버 부족으로 계속 취소돼 바꿔 봄 — 2026-12-22)
     timeout-minutes: 30
     steps:
