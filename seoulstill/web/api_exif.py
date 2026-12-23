@@ -10,7 +10,7 @@ from pathlib import Path
 from .. import i18n
 from ..core import history, rollstate, sidecar
 from ..core.library import human_size, scan_folder
-from ..core.models import FrameInfo, KitPreset, push_pull_text, roll_to_tags
+from ..core.models import FrameInfo, push_pull_text, roll_to_tags
 from ..core.rollstate import differs, to_float
 from ..i18n import tr
 
@@ -36,6 +36,28 @@ def frame_json(f: FrameInfo) -> dict:
 
 
 class ExifApi:
+    # ------------------------------------------------------------ 최근에 쓴 장비 (고르기 목록 맨 위에 저절로)
+    def recent_gear(self) -> dict:
+        d = i18n.setting("recent_gear")
+        if isinstance(d, dict):
+            return {**{k: [x for x in d.get(k) or [] if isinstance(x, str)] for k in ("camera", "lens", "film")},
+                    "pairs": d.get("pairs") if isinstance(d.get("pairs"), dict) else {}}
+        kits = self.presets.kits            # 처음 한 번: 예전 '내 조합'에 저장해 둔 장비로 시작
+        uniq = lambda xs: list(dict.fromkeys(x for x in xs if x))  # noqa: E731
+        return {"camera": uniq(k.camera for k in kits), "lens": uniq(k.lens for k in kits), "film": uniq(k.film for k in kits),
+                "pairs": {k.camera: k.lens for k in kits if k.camera and k.lens}}
+
+    def _remember_gear(self, r: dict) -> dict:
+        d = self.recent_gear()
+        for k in ("camera", "lens", "film"):
+            v = str(r.get(k) or "")
+            if v:
+                d[k] = [v] + [x for x in d[k] if x != v][:7]
+        if r.get("camera") and r.get("lens"):
+            d["pairs"][r["camera"]] = r["lens"]
+        i18n.set_setting("recent_gear", d)
+        return d
+
     # ------------------------------------------------------------ 처음
     def presets_json(self) -> dict:
         ps = self.presets
@@ -44,7 +66,7 @@ class ExifApi:
             "lenses": [{"name": l.name, "mount": l.mount} for l in ps.lenses],
             "fixed": sorted({c.fixed_lens for c in ps.cameras if c.fixed_lens}),
             "films": [{"name": f.name, "iso": f.iso} for f in ps.films],
-            "kits": [{"name": k.name, "camera": k.camera, "lens": k.lens, "film": k.film, "iso": k.iso} for k in ps.kits],
+            "recent": self.recent_gear(),
         }
 
     def api_init(self, _):
@@ -134,6 +156,7 @@ class ExifApi:
                 "photos": [self._row(i) for i in range(len(ps))],
                 "history": len(self.history),
                 "roll": rollstate.clean_roll(self.roll_req),
+                "has_exif": any(p.has_camera_info or p.shot_date or p.exif.get("FNumber") for p in ps),
                 "load": self.load_count,
                 "memo": self._memo_info(),
             }
@@ -247,6 +270,92 @@ class ExifApi:
             self.schedule_save()
             return {"on": on, "rows": [self._row(r) for r in req["rows"]]}
 
+    def api_photo_info(self, req):
+        """'사진 정보' — 파일에 들어 있는 값(old)과, 넣었지만 아직 안 쓴 값(new). rows 가 비면 폴더 전체."""
+        with self.lock:
+            rows = [r for r in req.get("rows") or [] if 0 <= r < len(self.photos)] or list(range(len(self.photos)))
+            ps = [self.photos[r] for r in rows]
+            roll = self.roll()
+            tags = [{} if self.photos[r].excluded else self.tags_for(r, roll) for r in rows]
+        films = {f.name for f in self.presets.films}
+        text = lambda k: lambda ex: str(ex.get(k) if ex.get(k) is not None else "").strip()  # noqa: E731
+
+        def film(ex):
+            v = text("XPKeywords")(ex)
+            return v if v in films else ""
+
+        def other_tags(ex):
+            v = text("XPKeywords")(ex)
+            return "" if v in films else v
+
+        def when(ex):
+            v = text("DateTimeOriginal")(ex)
+            return v[:10].replace(":", "-") + v[10:16] if len(v) >= 10 else v
+
+        def fnum(ex):
+            n = to_float(ex.get("FNumber"))
+            return f"f/{n:g}" if n else ""
+
+        def focal(ex):
+            n = to_float(ex.get("FocalLength"))
+            return f"{n:g}mm" if n else ""
+
+        def camera(ex):
+            make, model = text("Make")(ex), text("Model")(ex)
+            return model if not make or model.lower().startswith(make.lower()) else f"{make} {model}".strip()
+
+        def note(ex):
+            v = text("UserComment")(ex) or text("XPComment")(ex)
+            return "" if v == film(ex) else v
+        # (이름, 보여 줄 값, 새 값과 비교할 태그, 비어도 보이기)
+        groups = [
+            (tr("장비"), [(tr("카메라"), camera, "Model", True), (tr("렌즈"), text("LensModel"), "LensModel", True), (tr("필름"), film, "XPKeywords", True)]),
+            (tr("촬영"), [(tr("촬영 일시"), when, "DateTimeOriginal", True), (tr("조리개"), fnum, "FNumber", True), (tr("셔터"), text("ExposureTime"), "ExposureTime", True),
+                        ("ISO", text("ISO"), "ISO", True), (tr("초점거리"), focal, "FocalLength", False), (tr("위치"), text("City"), "", False), ("GPS", text("GPSPosition"), "", False)]),
+            (tr("설명"), [(tr("제목"), text("XPTitle"), "XPTitle", False), (tr("주제"), text("XPSubject"), "XPSubject", False), (tr("등급"), text("Rating"), "Rating", False),
+                        (tr("메모"), note, "", False), (tr("태그"), other_tags, "", False), (tr("작가"), text("Artist"), "Artist", False), (tr("저작권"), text("Copyright"), "", False)]),
+        ]
+        out, pending, seen = [], set(), False
+        for title, fields in groups:
+            lines = []
+            for label, show, tag, always in fields:
+                vals = [show(p.exif) for p in ps]
+                if tag == "Rating":
+                    vals = ["" if v == "0" else v for v in vals]
+                line = {"label": label, **self._merged(vals)}
+                seen = seen or bool(line["val"])
+                if tag == "Rating" and line["val"].isdigit():
+                    line["stars"] = min(5, int(line["val"]))
+                news = {}
+                for r, p, t in zip(rows, ps, tags):
+                    if tag and tag in t and differs(tag, p.exif.get(tag), t[tag]) and not (tag == "Rating" and not t[tag] and not to_float(p.exif.get(tag))):
+                        news[r] = show({**p.exif, **t}) or tr("(지움)")
+                if news:
+                    pending |= set(news)
+                    v = set(news.values())
+                    line["new"] = (v.pop() if len(v) == 1 else tr("여러 값")) + (tr(" · {0}장").format(len(news)) if len(news) < len(ps) else "")
+                if always or line["val"] or news:
+                    lines.append(line)
+            out.append({"title": title, "rows": lines})
+        size = self._merged([f"{ex.get('ImageWidth')} × {ex.get('ImageHeight')}" if ex.get("ImageWidth") else "" for ex in (p.exif for p in ps)])
+        files = [{"label": tr("해상도"), **size}, {"label": tr("용량"), "val": human_size(sum(p.size_bytes for p in ps))}]
+        if len(ps) == 1:
+            files.append({"label": tr("파일 날짜"), "val": ps[0].mtime.strftime("%Y-%m-%d %H:%M")})
+        out.append({"title": tr("파일"), "rows": files})
+        return {"groups": out, "pending": len(pending), "empty": not seen}
+
+    @staticmethod
+    def _merged(vals: list[str]) -> dict:
+        """여러 장의 값 하나로 — 모두 같으면 그 값, 다르면 '여러 값 (n가지)' + 풍선 도움말에 목록."""
+        have = [v for v in vals if v]
+        kinds = list(dict.fromkeys(have))
+        if len(kinds) > 1:
+            tip = "\n".join(kinds[:12]) + ("\n…" if len(kinds) > 12 else "")
+            return {"val": tr("여러 값 ({0}가지)").format(len(kinds)), "multi": True, "tip": tip}
+        if kinds and len(have) < len(vals):
+            return {"val": tr("{0} ({1}장)").format(kinds[0], len(have)), "tip": tr("{0}장 중 {1}장에만 있어요").format(len(vals), len(have))}
+        return {"val": kinds[0] if kinds else ""}
+
     def api_info(self, req):
         p = self.photos[req["row"]]
         from PIL import Image
@@ -275,22 +384,6 @@ class ExifApi:
             r = min(req.get("row") or 0, len(self.frames) - 1)
             tags = self.tags_for(r, memo_desc=req.get("memo_desc", True))
             return {"row": r, "tags": [[k, str(v)] for k, v in tags.items()]}
-
-    def api_save_kit(self, req):
-        name = (req.get("name") or "").strip()
-        if not name:
-            return {"ok": False}
-        r, ps = req["roll"], self.presets
-        f = ps.film(r.get("film") or "")
-        iso = int(r["iso"]) if str(r.get("iso") or "").isdigit() else None
-        iso = iso if f and iso and iso != f.iso else None
-        old = next((k for k in ps.kits if k.name == name), None)
-        if old:
-            old.camera, old.lens, old.film, old.iso = r.get("camera", ""), r.get("lens", ""), r.get("film", ""), iso
-        else:
-            ps.kits.append(KitPreset(name, r.get("camera", ""), r.get("lens", ""), r.get("film", ""), "", iso))
-        ps.save()
-        return {"ok": True, "presets": self.presets_json()}
 
     # ------------------------------------------------------------ 쓰기 전 확인: 파일에 이미 있는 값이 무엇으로 바뀌는지
     def api_write_plan(self, req):
@@ -354,7 +447,7 @@ class ExifApi:
             self.schedule_save()
         backup = bool(req.get("backup"))
         self.start_job("write", lambda job: self._write(job, jobs, backup), total=len(jobs))
-        return {"total": len(jobs)}
+        return {"total": len(jobs), "recent": self._remember_gear(self.roll_req)}
 
     def _write(self, job, jobs, backup):
         undo = []

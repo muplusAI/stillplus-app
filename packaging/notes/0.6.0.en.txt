@@ -1,3 +1,4 @@
+• See the EXIF in your photos right in the side panel, and double-click a photo to view it large.
 • Your entries are saved right away, even if you close the app before writing EXIF.
 • See what will change before writing EXIF. The camera and date are no longer filled in by guesswork.
 • Apply adjustments to many photos at once. Undo with Ctrl+Z.

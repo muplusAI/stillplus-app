@@ -1,18 +1,38 @@
-// 1단계 불러오기 · EXIF — 그리드/표, 롤 전체 · 선택 사진 탭, 쓰기 미리보기, EXIF 쓰기, 촬영 메모 안내.
+// 1단계 불러오기 · EXIF — 그리드/표, 사진 정보 · 정보 입력 탭, 쓰기 미리보기, EXIF 쓰기, 촬영 메모 안내.
 "use strict";
 
 const Exif = (() => {
-  let P = { cameras: [], lenses: [], fixed: [], films: [], kits: [], artist: "" };
-  const S = { photos: [], sel: [], anchor: null, tab: "roll", view: "grid", size: "", running: false, memo: null };
+  let P = { cameras: [], lenses: [], fixed: [], films: [], recent: {}, artist: "" };
+  const S = { photos: [], sel: [], anchor: null, tab: "info", view: "grid", size: "", running: false, memo: null };
   const cards = [], rows = [];
   const msg = (t, ok) => { const m = $("msg0"); m.textContent = t || ""; m.style.color = ok ? "var(--ok)" : ""; };
   const prog = progress($("prog0"));
 
   // ------------------------------------------------------------ 롤 정보
+  // 고르기 목록: 빈칸 · 최근에 쓴 것(저절로 쌓임) · 전체 · 맨 아래 [추가 · 편집…]
+  const EDIT = "__edit";
+  function gearList(sel, blank, recent, names, editLabel, keep) {
+    sel.innerHTML = "";
+    const add = (box, v, t) => { const o = el("option", "", t); o.value = v; box.append(o); };
+    add(sel, "", blank);
+    const rec = (recent || []).filter((n) => names.includes(n)).slice(0, 5);
+    if (rec.length && names.length > 4) {
+      const a = el("optgroup"); a.label = T("최근에 쓴 것"); rec.forEach((n) => add(a, n, n));
+      const b = el("optgroup"); b.label = T("전체"); names.filter((n) => !rec.includes(n)).forEach((n) => add(b, n, n));
+      sel.append(a, b);
+    } else [...rec, ...names.filter((n) => !rec.includes(n))].forEach((n) => add(sel, n, n));
+    add(sel, EDIT, editLabel);
+    sel.value = names.includes(keep) ? keep : ""; sel._prev = sel.value;
+  }
+  // [추가 · 편집…]을 골랐으면 고르던 값으로 돌려 놓고 목록 창을 연다
+  function editPicked(sel, kind) {
+    if (sel.value !== EDIT) { sel._prev = sel.value; return false; }
+    sel.value = sel._prev || ""; Presets.open(kind); return true;
+  }
   function fillLenses(keep) {
     const cam = P.cameras.find((c) => c.name === $("cam").value);
     const lens = $("lens");
-    keep = keep ?? lens.value;
+    keep = keep ?? (lens.value === EDIT ? "" : lens.value);
     if (cam && cam.fixed) {
       opt(lens, [[cam.fixed, cam.fixed + "  " + T("(일체형)")]]); lens.disabled = true; $("allLenses").disabled = true;
       return;
@@ -20,8 +40,7 @@ const Exif = (() => {
     lens.disabled = false; $("allLenses").disabled = !(cam && cam.mount);
     const all = $("allLenses").checked || !cam || !cam.mount;
     const list = P.lenses.filter((l) => !P.fixed.includes(l.name) && (all || !l.mount || l.mount === cam.mount));
-    opt(lens, [["", T("(렌즈 정보 없음)")], ...list.map((l) => [l.name, l.name])], keep);
-    if (!keep && cam && list.length === 1) lens.value = list[0].name;   // 고를 것이 하나뿐일 때만 미리 넣는다
+    gearList(lens, T("(렌즈 고르기)"), P.recent.lens, list.map((l) => l.name), T("+ 렌즈 추가 · 편집…"), keep);
   }
   function filmChanged() { const f = P.films.find((x) => x.name === $("film").value); $("iso").value = f ? f.iso : ""; updatePush(); }
   function updatePush() {
@@ -31,26 +50,17 @@ const Exif = (() => {
     if (f && iso && iso !== f.iso) { const s = Math.log2(iso / f.iso); t = (s > 0 ? "push +" : "pull -") + Math.round(Math.abs(s) * 10) / 10; }
     $("push").textContent = t;
   }
-  function fillPresets(keepKit) {
+  function fillPresets() {
     const keep = { cam: $("cam").value, lens: $("lens").value, film: $("film").value };
-    opt($("kit"), [["", P.kits.length ? T("(조합 고르기)") : T("(저장한 조합 없음)")], ...P.kits.map((k) => [k.name, k.name + "  —  " + [k.camera, k.film].filter(Boolean).join(" · ")])], keepKit || "");
-    opt($("cam"), [["", T("(카메라 고르기)")], ...P.cameras.map((c) => [c.name, c.name])], keep.cam || "");
-    opt($("film"), [["", T("(필름 고르기)")], ...P.films.map((f) => [f.name, f.name])], keep.film || "");
-    fillLenses(keep.lens || null);
+    gearList($("cam"), T("(카메라 고르기)"), P.recent.camera, P.cameras.map((c) => c.name), T("+ 카메라 추가 · 편집…"), keep.cam);
+    gearList($("film"), T("(필름 고르기)"), P.recent.film, P.films.map((f) => f.name), T("+ 필름 추가 · 편집…"), keep.film);
+    fillLenses(keep.lens || "");
     if (!keep.film) filmChanged(); else updatePush();
   }
   function showArtist(a) {
     P.artist = a ?? P.artist;
     $("artist").textContent = P.artist ? T("작가 / 저작권: {0}  · 설정에서 변경", P.artist) : T("작가 / 저작권: 없음  · 설정에서 넣기");
     schedulePreview();
-  }
-  function applyKit(name) {
-    const k = P.kits.find((x) => x.name === name);
-    if (!k) return;
-    $("cam").value = k.camera; fillLenses(k.lens); $("film").value = k.film; filmChanged();
-    if (k.iso) { $("iso").value = k.iso; updatePush(); }
-    rollChanged();
-    msg(T("조합 적용: {0}", k.name), true);
   }
   function roll() {
     return { camera: $("cam").value, lens: $("lens").value, film: $("film").value, iso: $("iso").value,
@@ -59,11 +69,10 @@ const Exif = (() => {
   // 폴더를 열면 서버가 준 롤 값(저장한 값, 없으면 사진 EXIF 에서 읽은 값)으로 채운다. 모르는 값은 빈칸
   function fillRoll(r) {
     if (!r) return;
-    $("kit").value = "";
-    $("cam").value = r.camera || ""; if ($("cam").selectedIndex < 0) $("cam").value = "";
+    $("cam").value = r.camera || ""; if ($("cam").selectedIndex < 0) $("cam").value = ""; $("cam")._prev = $("cam").value;
     $("allLenses").checked = false; fillLenses(r.lens || "");
     if (r.lens && $("lens").value !== r.lens && !$("lens").disabled) { $("allLenses").checked = true; fillLenses(r.lens); }
-    $("film").value = r.film || ""; if ($("film").selectedIndex < 0) $("film").value = "";
+    $("film").value = r.film || ""; if ($("film").selectedIndex < 0) $("film").value = ""; $("film")._prev = $("film").value;
     $("iso").value = r.iso || "";
     for (const k of ["date", "title", "subject"]) $(k).value = r[k] || "";
     $("rollStars").set(r.rating ?? null);
@@ -103,7 +112,7 @@ const Exif = (() => {
     buildGrid(); buildTable();
     $("work").hidden = !st.folder; $("empty").hidden = !!st.folder;
     $("folderName").textContent = st.folder; $("folderName").title = st.path;
-    if (!same) setTab("roll");
+    if (!same) { ValueDlg.close(); setTab(st.has_exif ? "info" : "roll"); }   // 정보가 든 사진이면 보기부터, 없으면 넣기부터
     afterSel(); updateScope(); schedulePreview();
     S.memo = st.memo;
     if (!same) showMemoBar();
@@ -127,7 +136,9 @@ const Exif = (() => {
       const t2 = el("div", "t2");
       const t3 = el("div", "t3 dotst"); const t3d = el("i"); const t3t = el("span"); t3.append(t3d, t3t);
       c.append(ph, t1, t2, t3);
-      c.ondblclick = () => ValueDlg.open();
+      const zb = el("span", "zoomb"); zb.title = T("크게 보기"); zb.append(icon("zoom")); zb.onclick = (e) => { e.stopPropagation(); Viewer.open(i); };
+      ph.append(zb);
+      c.ondblclick = () => Viewer.open(i);
       c.onclick = (e) => pick(i, e);
       c._r = { nm, st, t2, t3, t3t, ex };
       g.append(c); cards.push(c);
@@ -160,7 +171,7 @@ const Exif = (() => {
   function buildTable() {
     const tb = $("tbody"); tb.innerHTML = ""; rows.length = 0;
     S.photos.forEach((p, i) => {
-      const tr = el("tr"); const file = el("td", "file"); file.onclick = (e) => pick(i, e); tr.append(file);
+      const tr = el("tr"); const file = el("td", "file"); file.onclick = (e) => pick(i, e); file.ondblclick = () => Viewer.open(i); tr.append(file);
       tr._in = {};
       for (const [k, label] of COLS) {
         const td = el("td"); let inp;
@@ -252,7 +263,6 @@ const Exif = (() => {
     $("exclBtn").disabled = !n;
     $("exclBtn").querySelector(".lb").textContent = n && S.sel.every((i) => S.photos[i].ex) ? T("다시 포함") : T("제외");
     $("exclBtn").querySelector("use").setAttribute("href", n && S.sel.every((i) => S.photos[i].ex) ? "#i-eye" : "#i-eye-off");
-    $("tabPhoto").textContent = n ? T("선택 사진 · {0}장", n) : T("선택 사진");
     $("editBtn").disabled = !n; ValueDlg.refresh();
     refreshInspector(); schedulePreview();
   }
@@ -265,22 +275,40 @@ const Exif = (() => {
     $("stLoadedSub").textContent = S.size || "";
     $("stWrote").textContent = T("{0}장", wrote);
     $("stWroteSub").textContent = t && wrote >= t ? T("모두 기록했어요") : T("{0}장 남았어요", Math.max(t - wrote, 0));
-    $("tabRoll").textContent = n ? T("롤 전체 · {0}장", t) : T("롤 전체");
     $("writeBtn").textContent = S.running ? T("EXIF 쓰는 중…") : T("{0}장에 EXIF 쓰기", t);
     $("writeBtn").disabled = !t || S.running || !App.P.exiftool;
     $("writeBtn").title = App.P.exiftool ? "" : T("ExifTool을 찾지 못했어요");
   }
 
   // ------------------------------------------------------------ 오른쪽: 탭 · 선택 사진
+  // 사진 정보(보기) ↔ 정보 입력. 사진별 값은 '값 고치기' 창 (edit.js)
   function setTab(t) {
-    S.tab = t;
-    $("tabRoll").setAttribute("aria-selected", t === "roll"); $("tabPhoto").setAttribute("aria-selected", t === "photo");
-    // v6: 롤 값은 늘 오른쪽 패널, 사진별 값은 '값 고치기' 창 (edit.js)
-    $("rollBox").hidden = false;
-    if (t === "photo") { S.tab = "roll"; ValueDlg.open(); } else ValueDlg.close();
+    S.tab = t; pressSeg($("inspSeg"), "data-v", t);
+    $("infoBody").hidden = t !== "info"; $("rollBody").hidden = t !== "roll";
+    foot(); refreshInfo();
+  }
+  function foot() {
+    const info = S.tab === "info", n = S.sel.length;
+    // 보기 탭에서는 아직 안 쓴 값이 있을 때만 쓰기 버튼을 보인다
+    $("writeBtn").hidden = info && !S.running && !S.pending && !S.photos.some((p) => p.st === "~" && !p.ex);
+    $("infoEdit").hidden = !info;
+    $("infoEdit").textContent = !n ? T("정보 입력하기") : n === 1 ? T("이 사진 값 고치기") : T("{0}장 값 고치기", n);
+  }
+  let infoTimer = null;
+  function refreshInfo() {
+    clearTimeout(infoTimer);
+    if (S.tab !== "info" || !S.photos.length) return;
+    infoTimer = setTimeout(async () => {
+      const n = S.sel.length, one = n === 1 ? S.photos[S.sel[0]] : null;
+      $("piName").textContent = one ? one.name : n ? T("고른 사진 {0}장", n) : T("전체 사진 {0}장", S.photos.length);
+      $("piSub").textContent = one ? "" : n ? T("모두 같은 값은 그대로, 다르면 '여러 값'") : T("사진을 고르면 그 사진의 정보를 보여요");
+      const pend = await PhotoInfo.render($("infoPane"), S.sel);
+      if (pend != null) { S.pending = pend; foot(); }
+    }, 60);
   }
   const FIELDS = [["pTitle", "title"], ["pF", "f"], ["pS", "s"], ["pWhen", "when"], ["pMemo", "memo"]];
   function refreshInspector() {
+    foot(); refreshInfo();
     const sel = S.sel, fs = sel.map((i) => S.photos[i].frame), n = sel.length;
     $("insHead").textContent = !n ? T("사진을 선택하면 여기서 고쳐요") : n === 1 ? `${pad2(sel[0] + 1)} · ${S.photos[sel[0]].name}${S.photos[sel[0]].ex ? "  " + T("(제외)") : ""}` : T("선택 사진 {0}장", n);
     const rt = $("title").value.trim();
@@ -348,6 +376,7 @@ const Exif = (() => {
     if (S.running || !(await confirmWrite())) return;
     const j = await api("write", { roll: roll(), backup: $("backup").checked, memo_desc: $("memoDesc").checked });
     if (j.error) return;
+    if (j.recent) { P.recent = j.recent; const k = roll(); fillPresets(); $("iso").value = k.iso; updatePush(); }
     S.running = true; updateScope(); refreshInspector();
     prog.show(); $("stop0").hidden = false; $("stop0").disabled = false; $("stop0").textContent = T("중지");
     S.photos.forEach((p) => { p.st = ""; p.err = ""; });
@@ -368,7 +397,7 @@ const Exif = (() => {
     updateScope(); refreshInspector();
   }
 
-  // ------------------------------------------------------------ 폴더 열기 · 촬영 메모 · 내 조합
+  // ------------------------------------------------------------ 폴더 열기 · 촬영 메모
   // stay = 지금 단계에 머무름 (2~4단계의 [폴더 열기])
   async function openFolder(path, stay) {
     path = path || (await pickFolder(S.folderPath));
@@ -412,12 +441,15 @@ const Exif = (() => {
     $("selNone").onclick = () => setSel([]);
     $("exclBtn").onclick = async () => { const r = await api("exclude", { rows: S.sel }); if (r.rows) { mergeRows(r.rows); afterSel(); msg(r.on ? T("{0}장을 이번 작업에서 뺐어요", r.rows.length) : T("{0}장을 다시 넣었어요", r.rows.length), true); } };
     $("copyDown").onclick = async () => { const r = await api("copy_down"); if (r.rows) { mergeRows(r.rows); msg(T("첫 행 값을 아래로 복사했어요"), true); } };
-    $("tabRoll").onclick = () => setTab("roll"); $("tabPhoto").onclick = () => setTab("photo"); $("toRoll").onclick = () => setTab("roll");
-    $("kit").onchange = () => applyKit($("kit").value);
-    $("cam").onchange = () => { fillLenses(); rollChanged(); };
+    onSeg($("inspSeg"), "data-v", setTab);
+    $("toRoll").onclick = () => { ValueDlg.close(); setTab("roll"); };
+    $("infoEdit").onclick = () => (S.sel.length ? ValueDlg.open() : setTab("roll"));
+    $("viewBtn").onclick = () => Viewer.open();
+    // 카메라를 고르면 그 카메라에 마지막으로 쓴 렌즈를 같이 넣는다 (다르면 렌즈만 바꾸면 됨)
+    $("cam").onchange = () => { if (editPicked($("cam"), "cameras")) return; fillLenses((P.recent.pairs || {})[$("cam").value]); rollChanged(); };
     $("allLenses").onchange = () => fillLenses();
-    $("lens").onchange = rollChanged;
-    $("film").onchange = () => { filmChanged(); rollChanged(); };
+    $("lens").onchange = () => { if (!editPicked($("lens"), "lenses")) rollChanged(); };
+    $("film").onchange = () => { if (editPicked($("film"), "films")) return; filmChanged(); rollChanged(); };
     $("iso").oninput = () => { updatePush(); rollChanged(); };
     for (const id of ["date", "title", "subject"]) $(id).oninput = rollChanged;
     for (const [id, k] of FIELDS) $(id).onchange = () => setField(k, k === "f" ? $(id).value.replace(/^f\//i, "") : $(id).value);
@@ -428,25 +460,20 @@ const Exif = (() => {
     $("writeBtn").onclick = write;
     $("stop0").onclick = () => { api("stop"); $("stop0").disabled = true; $("stop0").textContent = T("멈추는 중…"); };
     $("artistBtn").onclick = () => Dialogs.settings("general");
-    $("presetBtn").onclick = () => Presets.open();
     $("memoGo").onclick = () => openMemo(S.memo && S.memo.path);
     $("memoOther").onclick = () => openMemo(null);
     $("memoBtn").onclick = () => openMemo(null);
     $("memoX").onclick = () => ($("memoBar").hidden = true);
-    $("saveKit").onclick = () => { const r = roll(); $("kitName").value = [r.camera, r.film].filter(Boolean).join(" + "); $("kitDlg").returnValue = ""; modal($("kitDlg")); };
-    $("kitDlg").onclose = async () => {
-      if ($("kitDlg").returnValue !== "ok") return;
-      const name = $("kitName").value.trim();
-      const r = await api("save_kit", { name, roll: roll() });
-      if (r.ok) { presetsChanged(r.presets, name); msg(T("'{0}' 조합을 저장했어요", name), true); }
-    };
     document.addEventListener("keydown", (e) => {
-      if (App.step !== 0 || e.target.closest("input, textarea, select, dialog")) return;
+      if (App.step !== 0 || e.target.closest("input, textarea, select, dialog") || document.querySelector("dialog[open]")) return;
+      if (e.key === " " && S.photos.length && !$("work").hidden && (S.sel.length || e.target.closest(".card")) && !e.target.closest("button:not(.card)")) {
+        e.preventDefault(); const k = cards.indexOf(e.target.closest(".card")); Viewer.open(k >= 0 && !S.sel.length ? k : S.sel[0]);
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a" && S.photos.length) { e.preventDefault(); selectAll(); }
       if (e.key === "Escape" && S.sel.length) setSel([]);
     });
   }
-  function presetsChanged(p, kit) { P = { ...P, ...p }; fillPresets(kit); rollChanged(); }
+  function presetsChanged(p) { P = { ...P, ...p }; const iso = $("iso").value; fillPresets(); if ($("film").value) { $("iso").value = iso; updatePush(); } rollChanged(); }
 
   return {
     init, setState, presetsChanged, showArtist, roll, openFolder, mergeRows,

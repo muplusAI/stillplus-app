@@ -97,7 +97,7 @@ const Files = (() => {
       const dst = r.state === "ex" ? el("span", "dst faint", T("바꾸지 않아요")) : r.state === "nodate" ? el("span", "dst faint", T("날짜가 없어 그대로 둬요")) : nameEl(r.parts, r.rel);
       const badge = { change: [T("변경"), ""], same: [T("그대로"), ""], ex: [T("제외"), "exb"], bad: [T("충돌"), "badb"], nodate: [T("그대로"), ""] }[r.state];
       it.append(img, el("span", "src", r.src), icon("arrow-right"), dst, el("span", "f2b " + badge[1], badge[0]));
-      it.onclick = (e) => pick(r.row, e);
+      it.onclick = (e) => (e.detail === 2 ? Viewer.open(r.row) : pick(r.row, e));
       box.append(it);
     }
   }

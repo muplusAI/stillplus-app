@@ -139,7 +139,8 @@
         <span class="ab-n" id="photoSub"></span>
         <button class="abbtn" type="button" id="selAll"><svg class="ic" aria-hidden="true"><use href="#i-select-all"/></svg>전체 선택</button>
         <button class="abbtn" type="button" id="selNone"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>선택 해제</button>
-        <button class="abbtn" type="button" id="editBtn" disabled title="선택한 사진의 제목 · 등급 · 조리개 · 셔터 · 촬영 일시를 따로 고쳐요 (사진을 더블클릭해도 돼요)"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>값 고치기</button>
+        <button class="abbtn" type="button" id="viewBtn" title="사진을 크게 봐요 (더블클릭 · Space)"><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg>크게 보기</button>
+        <button class="abbtn" type="button" id="editBtn" disabled title="선택한 사진의 제목 · 등급 · 조리개 · 셔터 · 촬영 일시를 따로 고쳐요"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>값 고치기</button>
         <button class="abbtn" type="button" id="exclBtn" disabled title="선택한 사진을 이번 작업(EXIF 쓰기 · 파일명 · 내보내기 · 업로드)에서 빼요. 파일은 지우지 않아요"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg><span class="lb">제외</span></button>
         <button class="abbtn" type="button" id="copyDown" hidden><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>첫 행 값 아래로 복사</button>
         <button class="abbtn pro" type="button" id="memoBtn" title="휴대폰 등에 적어 둔 컷별 기록(CSV · JSON)을 각 사진에 맞춰 채워요">촬영 메모 불러오기 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
@@ -153,15 +154,15 @@
   </main>
 
   <aside class="insp">
-    <div class="tabs v6-off" role="tablist">
-      <button type="button" role="tab" id="tabRoll" aria-selected="true" title="모든 사진에 공통으로 들어갈 값">롤 전체</button>
-      <button type="button" role="tab" id="tabPhoto" aria-selected="false" title="가운데에서 선택한 사진에만 따로 줄 값 (비우면 롤 값)">선택 사진</button>
-    </div>
-    <div class="insp-body">
+    <div class="insptabs"><div class="seg" id="inspSeg" role="group" aria-label="오른쪽 패널">
+      <button type="button" data-v="info" aria-pressed="true" title="사진 파일에 들어 있는 정보를 봐요">사진 정보</button>
+      <button type="button" data-v="roll" aria-pressed="false" title="사진에 넣을 정보를 적어요">정보 입력</button>
+    </div></div>
+    <div class="insp-body" id="infoBody"><p class="pihead"><b id="piName"></b><span class="faint small" id="piSub"></span></p><div id="infoPane"></div></div>
+    <div class="insp-body" id="rollBody" hidden>
+      <p class="pinote nomargin">제외하지 않은 모든 사진에 함께 들어가요</p>
       <div id="rollBox" class="form">
         <h3 class="isec">장비</h3>
-        <label class="lab" for="kit">내 조합</label>
-        <select id="kit" class="in"></select>
         <label class="lab" for="cam">카메라</label>
         <select id="cam" class="in"></select>
         <label class="lab" for="lens">렌즈</label>
@@ -182,10 +183,6 @@
         <span class="lab">등급 (기본)</span>
         <div class="stars" id="rollStars" data-none="바꾸지 않음"></div>
         <p class="small"><span id="artist" class="muted"></span> <button type="button" class="link" id="artistBtn">설정</button></p>
-        <div class="two">
-          <button class="btn sm" type="button" id="saveKit">현재 조합 저장</button>
-          <button class="btn sm" type="button" id="presetBtn">프리셋 관리…</button>
-        </div>
       </div>
 
       <div id="photoBox" class="form" hidden>
@@ -221,6 +218,7 @@
         <button class="btn sm" type="button" id="stop0" title="지금 쓰는 사진까지 마치고 멈춥니다">중지</button>
       </div>
       <button class="btn pri" type="button" id="writeBtn" disabled>EXIF 쓰기</button>
+      <button class="btn" type="button" id="infoEdit"></button>
       <button class="btn ghost" type="button" data-go="1">다음: 파일명 · 폴더<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     </div>
   </aside>
@@ -696,12 +694,14 @@
         <h2>단계별 사용법</h2>
         <h3 id="hs0">1 · 폴더 열기 · EXIF</h3>
         <ul class="helplist">
-          <li>'롤 전체' 값은 제외하지 않은 모든 사진에 들어가요.</li>
-          <li>사진마다 다른 값(제목 · 등급 · 조리개 · 셔터 · 촬영 일시)은 사진을 골라 [값 고치기]를 누르거나 사진을 두 번 클릭해요.</li>
+          <li>오른쪽 '사진 정보' 탭에서 파일에 들어 있는 정보를 봐요. 사진을 고르면 그 사진, 안 고르면 폴더 전체예요.</li>
+          <li>사진을 두 번 클릭하면 크게 보여요. 한 번 더 클릭하면 실제 크기예요.</li>
+          <li>'정보 입력' 탭에 적은 값은 제외하지 않은 모든 사진에 들어가요.</li>
+          <li>사진마다 다른 값(제목 · 등급 · 조리개 · 셔터 · 촬영 일시)은 사진을 골라 [값 고치기]를 눌러요.</li>
           <li>넣은 값은 사진 폴더의 .stillplus.json 에 바로 저장돼서, 쓰기 전에 앱을 닫아도 남아 있어요. 사진 파일에는 [EXIF 쓰기]를 눌러야 들어가요.</li>
           <li>롤 촬영일을 넣으면 파일에 있던 날짜보다 먼저예요. 비워 두면 파일의 날짜를 그대로 둬요.</li>
           <li>표 보기에서는 Enter 로 아래 칸으로 가고, 엑셀에서 복사한 여러 칸을 붙여넣을 수 있어요.</li>
-          <li>자주 쓰는 카메라 · 렌즈 · 필름은 프리셋으로, 함께 쓰는 묶음은 '내 조합'으로 저장해요.</li>
+          <li>최근에 쓴 카메라 · 렌즈 · 필름은 목록 맨 위에 올라와요. 목록에 없으면 맨 아래 [추가 · 편집…]을 골라요.</li>
           <li>[원본 백업 후 쓰기]를 켜면 바꾸기 전 원본을 _original 폴더에 남겨요.</li>
           <li>설정 › 일반의 '작가 / 저작권'은 모든 사진에 함께 들어가요.</li>
         </ul>
@@ -739,7 +739,7 @@
           <tr><td><kbd>Ctrl+A</kbd></td><td>사진 모두 고르기</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>고른 사진 풀기</td></tr>
           <tr><td><kbd>Ctrl+클릭</kbd> · <kbd>Shift+클릭</kbd></td><td>여러 장 고르기</td></tr>
-          <tr><td>두 번 클릭</td><td>그 사진 값 고치기</td></tr>
+          <tr><td>두 번 클릭 · <kbd>Space</kbd></td><td>사진 크게 보기 (← → 넘기기, 클릭 · Z 실제 크기, I 정보)</td></tr>
           <tr><td><kbd>Enter</kbd> · <kbd>Shift+Enter</kbd></td><td>표: 아래 · 위 칸 / 값 고치기 창: 다음 · 이전 사진</td></tr>
           <tr><td><kbd>Alt+←</kbd> · <kbd>Alt+→</kbd></td><td>값 고치기 창: 이전 · 다음 사진</td></tr>
           <tr class="hk"><th colspan="2">2 · 파일명 · 폴더</th></tr>
@@ -867,13 +867,21 @@
   </div>
   <div class="dfoot"><span class="grow"></span><button class="btn" type="button" data-close>취소</button><button class="btn pri" type="button" id="apGo"></button></div>
 </dialog>
-<dialog id="kitDlg">
-  <form method="dialog">
-    <h2>내 조합 저장</h2>
-    <label class="lab" for="kitName">조합 이름</label>
-    <input id="kitName" class="in" required>
-    <div class="row end"><button class="btn" value="cancel" formnovalidate>취소</button><button class="btn pri" value="ok">저장</button></div>
-  </form>
+<dialog id="viewDlg" class="view6" aria-label="크게 보기">
+  <div class="vwtop"><b id="vwName"></b><span class="faint small" id="vwCount"></span><span class="grow"></span>
+    <button class="abbtn" type="button" id="vwZoom" title="실제 크기로 보기 (사진 클릭 · Z)"><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg><span class="lb">실제 크기</span></button>
+    <button class="abbtn" type="button" id="vwEdit"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>값 고치기</button>
+    <button class="icbtn" type="button" id="vwInfoBtn" title="사진 정보 켜기 · 끄기 (I)" aria-label="사진 정보" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-panel-right"/></svg></button>
+    <button class="icbtn" type="button" data-close title="닫기 (Esc · Space)" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="vwbody">
+    <div class="vwmain">
+      <div class="vwstage" id="vwStage"><img id="vwImg" alt=""></div>
+      <p class="vwerr" id="vwErr" hidden>이 사진을 크게 열지 못했어요</p>
+      <button class="vwnav l" type="button" id="vwPrev" title="이전 사진 (←)" aria-label="이전 사진"><svg class="ic lg" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+      <button class="vwnav r" type="button" id="vwNext" title="다음 사진 (→)" aria-label="다음 사진"><svg class="ic lg" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+    </div>
+    <aside class="vwinfo" id="vwInfo"></aside>
+  </div>
 </dialog>
 
 <dialog id="keyDlg">
@@ -885,8 +893,8 @@
 </dialog>
 
 <dialog id="presetDlg" class="big">
-  <h2>프리셋 관리</h2>
-  <p class="muted small">자주 쓰는 장비와 필름을 저장해 두면 EXIF 입력 화면에서 한 번에 고를 수 있습니다. '내 조합'은 카메라·렌즈·필름·작가를 한 번에 적용합니다.</p>
+  <h2>카메라 · 렌즈 · 필름 목록</h2>
+  <p class="muted small">여기 있는 장비와 필름을 '정보 입력'에서 골라요. 최근에 쓴 것은 목록 맨 위에 저절로 올라와요.</p>
   <div class="seg" role="tablist" id="prTabs"></div>
   <div class="prwrap">
     <div class="prleft">
@@ -1003,6 +1011,7 @@
 <script src="/static/js/step4.js"></script>
 <script src="/static/js/home.js"></script>
 <script src="/static/js/edit.js"></script>
+<script src="/static/js/view.js"></script>
 <script src="/static/js/dialogs.js"></script>
 <script src="/static/js/presets.js"></script>
 <!--PRO_SCRIPTS-->

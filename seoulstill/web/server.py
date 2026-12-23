@@ -8,6 +8,7 @@
   GET  /thumb/<번호>?t=..&w=    사진 썸네일 JPEG
   GET  /fthumb/<키>?t=..&w=     등록한 파일(업로드 목록 등) 썸네일
   GET  /preview/<번호>?t=..     3단계 보정용 미리보기 원본 (긴 변 1600)
+  GET  /full/<번호>?t=..        원본 크기 JPEG (크게 보기에서 100%)
   GET  /adjusted/<번호>?t=..    보정을 적용한 미리보기 (4단계)
   GET  /neg/<src|after>?t=..    네거 변환 미리보기
   POST /api/<이름>              JSON 요청 · 응답 (헤더 X-Token)
@@ -108,7 +109,7 @@ def make_server(backend: Backend, port: int = 0):
                 return self._send(200, f.read_bytes(), ctype)
             if not self._ok_token(q):
                 return self._send(403, b"", "text/plain")
-            w = max(48, min(1600, int((q.get("w") or ["360"])[0] or 360)))
+            w = max(48, min(2400, int((q.get("w") or ["360"])[0] or 360)))
             try:
                 if m := re.fullmatch(r"/thumb/(\d+)", u.path):
                     return self._send(200, backend.thumb(int(m.group(1)), w), "image/jpeg", cache=True)
@@ -116,6 +117,8 @@ def make_server(backend: Backend, port: int = 0):
                     return self._send(200, backend.file_thumb(m.group(1), w), "image/jpeg", cache=True)
                 if m := re.fullmatch(r"/preview/(\d+)", u.path):
                     return self._send(200, backend.preview_bytes(int(m.group(1))), "image/jpeg", cache=True)
+                if m := re.fullmatch(r"/full/(\d+)", u.path):
+                    return self._send(200, backend.full_bytes(int(m.group(1))), "image/jpeg", cache=True)
                 if m := re.fullmatch(r"/adjusted/(\d+)", u.path):
                     return self._send(200, backend.adjusted_bytes(int(m.group(1))), "image/jpeg")
                 if PRO_ENABLED and (m := re.fullmatch(r"/neg/(src|after)", u.path)):

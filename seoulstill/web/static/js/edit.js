@@ -47,6 +47,7 @@ const ValueDlg = (() => {
   }
   App.inits.push(() => {
     $("editBtn").onclick = open;
+    $("pv").onclick = () => Viewer.open(); $("pv").title = T("크게 보기");
     $("editPrev").onclick = () => step(-1); $("editNext").onclick = () => step(1);
     $("editDlg").addEventListener("keydown", onKey);
     $("editDlg").addEventListener("close", () => { $("editList")._seen = false; });

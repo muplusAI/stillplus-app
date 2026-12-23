@@ -1,9 +1,9 @@
-// 프리셋 관리 창 — 카메라 · 렌즈 · 필름 · 내 조합을 추가/복제/삭제/순서 변경/편집.
+// 카메라 · 렌즈 · 필름 목록 창 — 장비를 추가/복제/삭제/순서 변경/편집.
 // [저장]을 누르기 전까지는 화면 안에서만 바뀐다 (취소하면 그대로).
 "use strict";
 
 const Presets = (() => {
-  const KINDS = ["cameras", "lenses", "films", "kits"];
+  const KINDS = ["cameras", "lenses", "films"];   // 예전 내 조합(kits)은 화면에서 뺐다 — 파일의 값은 그대로 둔다
   let D = null, store = null, kind = "cameras", sel = 0, oldName = null;
   const items = () => store[kind];
   const cur = () => items()[sel];
@@ -111,7 +111,7 @@ const Presets = (() => {
   }
   async function save() {
     commitName();
-    const bad = KINDS.flatMap((k) => store[k].filter((x) => missing(k, x).length).map((x) => `${D.titles[k]} · ${x.name}`));
+    const bad = KINDS.flatMap((k) => (store[k] || []).filter((x) => missing(k, x).length).map((x) => `${D.titles[k]} · ${x.name}`));
     if (bad.length && !(await ask(T("필수 항목이 빠진 프리셋이 있어요:\n{0}\n\n그래도 저장할까요?", bad.slice(0, 8).join("\n")), { title: T("필수 항목") }))) return;
     const j = await api("presets_save", { store });
     if (j.presets) { $("presetDlg").close(); Exif.presetsChanged(j.presets); App.status(T("프리셋을 저장했어요"), "ok"); }

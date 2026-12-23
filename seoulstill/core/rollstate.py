@@ -119,7 +119,7 @@ def _norm(key: str, v) -> str:
     s = str(v if v is not None else "").strip()
     if key == "DateTimeOriginal":
         return s[:16]
-    if key in ("FNumber", "ISO", "Rating"):
+    if key in ("FNumber", "ISO", "Rating", "FocalLength"):
         n = to_float(s)
         return f"{n:g}" if n is not None else ""
     if key == "ExposureTime":

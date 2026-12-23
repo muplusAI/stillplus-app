@@ -264,6 +264,8 @@ class Core:
                 im.thumbnail((w, w))
                 buf = io.BytesIO()
                 im.save(buf, "JPEG", quality=85)
+            if w > 800:                  # 크게 보기용은 메모리에 쌓지 않는다 (화면이 잠시 기억함)
+                return buf.getvalue()
             if len(self._thumbs) > 1500:
                 self._thumbs.clear()
             self._thumbs[key] = buf.getvalue()
@@ -271,6 +273,13 @@ class Core:
 
     def thumb(self, i: int, w: int) -> bytes:
         return self.image_bytes(self.photos[i].path, w)
+
+    def full_bytes(self, i: int) -> bytes:
+        """원본 크기 그대로 (TIFF 도 볼 수 있게 JPEG 로)."""
+        from ..core.imaging import open_rgb
+        buf = io.BytesIO()
+        open_rgb(self.photos[i].path).save(buf, "JPEG", quality=92)
+        return buf.getvalue()
 
     def file_thumb(self, key: str, w: int) -> bytes:
         return self.image_bytes(self._files[key], w)

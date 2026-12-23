@@ -177,3 +177,52 @@ def test_blank_date_keeps_file_date_and_time(fresh, roll):
     wait(b, "write")
     assert b.et.read([first])[0]["DateTimeOriginal"] == "2025:01:02 03:04:05"         # 같은 날이면 시각도 지킴
     assert Image.open(first).size == (600, 400)
+
+
+# ---------------------------------------------------------------- 사진 정보 보기 · 최근 장비 · 크게 보기
+def _find(j, label):
+    return next(r for g in j["groups"] for r in g["rows"] if r["label"] == label)
+
+
+def test_photo_info_shows_file_values_and_pending(fresh, roll):
+    b = fresh(_et())
+    st = b.api_open({"path": str(roll)})
+    j = b.api_photo_info({"rows": []})
+    assert not st["has_exif"] and j["empty"] and not j["pending"] and _find(j, "카메라")["val"] == ""
+    b.api_set({"rows": [0], "key": "f", "val": "2.8"})
+    r = b.api_write({"roll": ROLL})
+    assert r["recent"]["camera"][0] == "Leica M6" and r["recent"]["film"][0] == "Kodak Portra 400"
+    wait(b, "write")
+    st = b.api_open({"path": str(roll)})
+    assert st["has_exif"]
+    j = b.api_photo_info({"rows": []})
+    assert _find(j, "카메라")["val"] == "Leica M6" and _find(j, "촬영 일시")["val"] == "2026-04-05 12:00"
+    assert _find(j, "조리개")["val"] == "f/2.8 (1장)" and "3장 중 1장" in _find(j, "조리개")["tip"] and not j["pending"]
+    b.api_set({"rows": [1], "key": "f", "val": "4"})
+    one = b.api_photo_info({"rows": [1]})
+    assert one["pending"] == 1 and _find(one, "조리개")["new"] == "f/4" and _find(one, "조리개")["val"] == ""
+    assert _find(b.api_photo_info({"rows": [0]}), "해상도")["val"] == "600 × 400"
+    b.api_write({"roll": {**ROLL, "lens": "Summicron-M 35mm f/2"}})      # 렌즈를 쓰면 초점거리도 — '35.0 mm' 과 35 는 같은 값
+    wait(b, "write")
+    j = b.api_open({"path": str(roll)}) and b.api_photo_info({"rows": []})
+    assert _find(j, "초점거리")["val"] == "35mm" and not j["pending"]
+    b.api_roll({"roll": {**ROLL, "title": ""}, "save": True})
+    assert _find(b.api_photo_info({"rows": [0]}), "제목")["new"] == "(지움)"
+
+
+def test_recent_gear_starts_from_old_kits(fresh, tmp_path):
+    from seoulstill.core.models import KitPreset
+    b = fresh()
+    b.presets.kits.append(KitPreset("산책", "Nikon FM2", "Nikkor 50mm f/1.4 AI-S", "Kodak Ektar 100"))
+    assert b.recent_gear()["pairs"] == {"Nikon FM2": "Nikkor 50mm f/1.4 AI-S"}
+    b._remember_gear({"camera": "Leica M6", "lens": "", "film": "Kodak Portra 400"})
+    assert fresh().recent_gear()["camera"] == ["Leica M6", "Nikon FM2"]
+
+
+def test_full_size_view(fresh, roll):
+    import io
+    b = fresh()
+    Image.new("I;16", (300, 200), 30000).save(roll / "scan_009.tif")
+    b.api_open({"path": str(roll)})
+    assert Image.open(io.BytesIO(b.full_bytes(0))).size == (600, 400)
+    assert Image.open(io.BytesIO(b.full_bytes(3))).size == (300, 200)
