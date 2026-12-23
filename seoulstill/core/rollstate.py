@@ -64,7 +64,7 @@ def roll_from_exif(photos: list[Photo], presets) -> dict:
     if f:
         r["film"] = f.name
         iso = _common(photos, _text("ISO"))
-        r["iso"] = iso if iso and iso.isdigit() else str(f.iso)
+        r["iso"] = iso if iso and iso.isdigit() else str(f.iso or "")
     d = _common(photos, lambda p: p.shot_date)
     r["date"] = d.isoformat() if d else ""
     r["title"] = _common(photos, _text("XPTitle")) or ""

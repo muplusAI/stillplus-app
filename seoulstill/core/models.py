@@ -58,15 +58,6 @@ FORMATS: dict[str, tuple[str, float]] = {
     "4x5": (tr("대형 4×5"), 0.27),
 }
 
-FILM_KINDS: dict[str, str] = {
-    "color_neg": tr("컬러 네거티브"),
-    "slide": tr("슬라이드 (포지)"),
-    "bw": tr("흑백"),
-    "cine": tr("시네 필름 (ECN-2)"),
-    "instant": tr("인스턴트"),
-}
-
-
 @dataclass
 class CameraPreset:
     name: str
@@ -97,9 +88,9 @@ class LensPreset:
 @dataclass
 class FilmPreset:
     name: str
-    iso: int = 100
+    iso: int | None = None        # 박스 감도 (비울 수 있음)
     make: str = ""
-    kind: str = "color_neg"  # FILM_KINDS 키
+    kind: str = ""           # 0.5 까지의 필름 종류 — 쓰는 곳이 없어 화면에서 뺌 (파일 값만 보존)
 
 
 @dataclass
@@ -133,10 +124,10 @@ class RollInfo:
 RATING_PERCENT = {0: 0, 1: 1, 2: 25, 3: 50, 4: 75, 5: 99}
 
 
-def push_pull_text(box_iso: int, exposure_iso: int | None) -> str:
+def push_pull_text(box_iso: int | None, exposure_iso: int | None) -> str:
     """400 → 1600 이면 'push +2'."""
     import math
-    if not exposure_iso or exposure_iso == box_iso:
+    if not box_iso or not exposure_iso or exposure_iso == box_iso:
         return ""
     stops = math.log2(exposure_iso / box_iso)
     sign = "push +" if stops > 0 else "pull -"
@@ -186,7 +177,8 @@ def roll_to_tags(roll: RollInfo, frame: FrameInfo | None = None) -> dict[str, ob
             t["MaxApertureValue"] = lens.max_aperture
     if film:
         iso = roll.exposure_iso or film.iso
-        t["ISO"] = iso
+        if iso:
+            t["ISO"] = iso
         pp = push_pull_text(film.iso, roll.exposure_iso)
         desc = film.name + (f" @{iso} ({pp})" if pp else "")
         # 필름 정보는 제목 · 주제가 아니라 주석과 태그로 (Windows 탐색기: 주석 · 태그)

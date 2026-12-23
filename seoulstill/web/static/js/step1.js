@@ -38,12 +38,12 @@ const Exif = (() => {
     const list = P.lenses.filter((l) => all || !l.mount || l.mount === cam.mount);
     gearList(lens, T("(렌즈 고르기)"), P.recent.lens, list.map((l) => l.name), T("+ 렌즈 추가 · 편집…"), keep);
   }
-  function filmChanged() { const f = P.films.find((x) => x.name === $("film").value); $("iso").value = f ? f.iso : ""; updatePush(); }
+  function filmChanged() { const f = P.films.find((x) => x.name === $("film").value); $("iso").value = (f && f.iso) || ""; updatePush(); }
   function updatePush() {
     const f = P.films.find((x) => x.name === $("film").value);
     const iso = Number($("iso").value);
     let t = "";
-    if (f && iso && iso !== f.iso) { const s = Math.log2(iso / f.iso); t = (s > 0 ? "push +" : "pull -") + Math.round(Math.abs(s) * 10) / 10; }
+    if (f && f.iso && iso && iso !== f.iso) { const s = Math.log2(iso / f.iso); t = (s > 0 ? "push +" : "pull -") + Math.round(Math.abs(s) * 10) / 10; }
     $("push").textContent = t;
   }
   function fillPresets() {

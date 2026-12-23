@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from .. import __app_name__, __contact__, __copyright__, __homepage__, __version__
-from ..core.models import FILM_KINDS, FORMATS, RollInfo, roll_to_tags, tag_text
+from ..core.models import FORMATS, RollInfo, roll_to_tags, tag_text
 from ..core.presets import KINDS, PresetStore, config_dir, parse
 from ..i18n import tr
 
@@ -31,8 +31,7 @@ SPECS = {
     "films": [
         ("name", tr("이름"), "text", None, tr("예: Kodak Portra 400")),
         ("make", tr("제조사"), "text", None, tr("파일명 '필름' 항목에서 제조사를 뺄 때 사용")),
-        ("iso", tr("박스 감도 (ISO)"), "int", None, tr("증감 현상은 EXIF 입력 화면의 '노출 ISO'로")),
-        ("kind", tr("종류"), "choice", "film_kinds", ""),
+        ("iso", tr("박스 감도 (ISO)"), "int", None, tr("필름을 고르면 '노출 ISO'에 저절로 들어가요. 비워 두면 그때그때 넣으면 돼요")),
     ],
     "kits": [
         ("name", tr("조합 이름"), "text", None, tr("예: 주말 산책 FM2")),
@@ -43,7 +42,7 @@ SPECS = {
     ],
 }
 REQUIRED = {"cameras": ["name"], "lenses": ["name"],
-            "films": ["name", "iso", "kind"], "kits": ["name", "camera", "film"]}
+            "films": ["name"], "kits": ["name", "camera", "film"]}
 # 마운트 고르기 목록 — 이미 쓰고 있는 마운트가 먼저, 그 아래 이것들
 MOUNTS = ["Nikon F", "Canon FD", "Canon EF", "Leica M", "Leica L39", "Leica R", "Minolta SR", "Olympus OM", "Pentax K", "M42",
           "Contax/Yashica", "Contax G", "Konica AR", "Hasselblad V", "Mamiya RB", "Mamiya RZ", "Mamiya 645", "Mamiya 7",
@@ -94,8 +93,7 @@ class ToolsApi:
                 "specs": {k: [{"attr": a, "label": lab, "type": t, "opts": o, "tip": tip} for a, lab, t, o, tip in v]
                           for k, v in SPECS.items()},
                 "required": REQUIRED, "titles": TITLES, "new": NEW, "mounts": MOUNTS,
-                "formats": [[k, v[0]] for k, v in FORMATS.items()],
-                "film_kinds": [[k, v] for k, v in FILM_KINDS.items()]}
+                "formats": [[k, v[0]] for k, v in FORMATS.items()]}
 
     def api_presets_tags(self, req):
         """편집 중인 프리셋 하나가 기록하는 EXIF (저장 전 값으로)."""

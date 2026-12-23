@@ -58,11 +58,6 @@
  "채도 {0:+d}": "Saturation {0:+d}",
  "수평 {0:+.1f}°": "Straighten {0:+.1f}°",
  "회전 {0}°": "Rotate {0}°",
- "컬러 네거티브": "Color negative",
- "슬라이드 (포지)": "Slide (positive)",
- "흑백": "Black & white",
- "시네 필름 (ECN-2)": "Cine film (ECN-2)",
- "인스턴트": "Instant",
  "하프 프레임": "Half frame",
  "중형 6×4.5": "Medium format 6×4.5",
  "중형 6×6": "Medium format 6×6",
@@ -190,8 +185,6 @@
  "제조사": "Maker",
  "파일명 '필름' 항목에서 제조사를 뺄 때 사용": "Used to drop the maker from the 'Film' filename item",
  "박스 감도 (ISO)": "Box speed (ISO)",
- "증감 현상은 EXIF 입력 화면의 '노출 ISO'로": "For push/pull, use 'Exposure ISO' on the EXIF screen",
- "종류": "Type",
  "조합 이름": "Kit name",
  "예: 주말 산책 FM2": "e.g. Weekend walk FM2",
  "노출 ISO (증감)": "Exposure ISO (push/pull)",
@@ -333,7 +326,6 @@
  "필수 항목 빠짐": "required fields missing",
  "왼쪽 [추가]로 프리셋을 만드세요.": "Create a preset with [Add] on the left.",
  "(없음)": "(none)",
- "필름 박스 감도": "Film box speed",
  "비워 둘 수 있음": "Can be left empty",
  "! 필수 항목을 채워 주세요: {0}": "! Please fill in the required fields: {0}",
  "(기록할 값 없음)": "(nothing to write)",
@@ -1052,5 +1044,6 @@
  "다른 마운트": "Other mounts",
  "직접 입력…": "Type a name…",
  "카메라와 렌즈에 같은 이름을 쓰면 서로 맞는 렌즈만 골라 보여요.": "Use the same name for a camera and its lenses, and only matching lenses are offered.",
- "마운트 이름": "Mount name"
+ "마운트 이름": "Mount name",
+ "필름을 고르면 '노출 ISO'에 저절로 들어가요. 비워 두면 그때그때 넣으면 돼요": "Fills 'Exposure ISO' when you choose this film. Leave empty to type it each time"
 }

@@ -262,3 +262,25 @@ def test_lens_needs_only_a_name(fresh):
     assert show({"name": "Zoom 35-70"}) == {"LensModel": "Zoom 35-70"}
     assert show(store["lenses"][0])["LensInfo"] == "50mm f/1.4"
     assert tag_text("LensInfo", "28 85 2.8 4") == "28-85mm f/2.8-4" and tag_text("LensInfo", "50 50 0 0") == "50mm"
+
+
+def test_film_needs_only_a_name(fresh, roll):
+    b = fresh(_et())
+    j = b.api_presets_get(None)
+    assert [s["attr"] for s in j["specs"]["films"]] == ["name", "make", "iso"] and j["required"]["films"] == ["name"]
+    store = j["store"]
+    store["films"].append({"name": "벌크 필름", "iso": None})
+    assert "ISO" not in dict(b.api_presets_tags({"kind": "films", "item": store["films"][-1], "store": store})["tags"])
+    b.api_presets_save({"store": store})
+    b.api_open({"path": str(roll)})
+    for iso, want in (("", None), ("320", 320)):              # 감도를 비워도, 그때그때 넣어도
+        r = {**ROLL, "film": "벌크 필름", "iso": iso}
+        b.api_write_plan({"roll": r})
+        b.api_write({"roll": r})
+        job = wait(b, "write")
+        ex = b.et.read([roll / "scan_001.jpg"])[0]
+        assert job.ok == 3 and ex["XPKeywords"] == "벌크 필름" and ex.get("ISO") == want and ex["UserComment"].startswith("벌크 필름")
+    b.flush_save()
+    (roll / sidecar.FILENAME).unlink()
+    st = b.api_open({"path": str(roll)})
+    assert st["roll"]["film"] == "벌크 필름" and st["roll"]["iso"] == "320" and [p["st"] for p in st["photos"]] == ["✓"] * 3
