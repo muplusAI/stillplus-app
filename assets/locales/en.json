@@ -745,7 +745,6 @@
  "이름 바꾸고 정리 · {0}장": "Rename and organize · {0}",
  "바꾸지 않아요": "Not changed",
  "날짜가 없어 그대로 둬요": "No date — left as is",
- "{0}장 선택됨": "{0} selected",
  "다른 폴더 고르기…": "Choose another folder…",
  "… 외 {0}장": "… and {0} more",
  "제외한 {0}장은 그대로 둬요": "{0} excluded photos stay as they are",
@@ -1042,5 +1041,7 @@
  "스캐너": "Scanner",
  "홈에서 스캔 폴더를 열고, 오른쪽 '정보 입력'에 카메라 · 렌즈 · 필름 · 촬영일을 넣은 뒤 [EXIF 쓰기]를 눌러요.": "Open a scan folder from Home, enter camera, lens, film and date under 'Enter info' on the right, then press [Write EXIF].",
  "'정보 입력'에 촬영일을 넣으면 파일에 있던 날짜보다 먼저예요. 비워 두면 파일의 날짜를 그대로 둬요.": "A date in 'Enter info' takes priority over dates already in the files. Leave it empty to keep the dates in the files.",
- "EXIF 에도 1단계 '정보 입력'에도 촬영일이 없는 사진이에요. '정보 입력'에 촬영일을 넣으면 정리돼요.": "These photos have no date in EXIF or under 'Enter info' in step 1. Add a date in 'Enter info' and they'll be organized."
+ "EXIF 에도 1단계 '정보 입력'에도 촬영일이 없는 사진이에요. '정보 입력'에 촬영일을 넣으면 정리돼요.": "These photos have no date in EXIF or under 'Enter info' in step 1. Add a date in 'Enter info' and they'll be organized.",
+ "사진을 크게 봐요 (더블클릭)": "View the photo large (double-click)",
+ "촬영일이 없는 {0}장은 그대로 둬요 — 1단계에서 촬영일을 넣거나, 날짜 기준을 '스캔일'로 바꿔 주세요": "{0} photos have no shot date and are left as they are — add the date in step 1, or switch the date basis to 'Scan date'"
 }

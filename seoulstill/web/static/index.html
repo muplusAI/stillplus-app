@@ -124,17 +124,6 @@
         <div class="stat-card"><span class="k">선택</span><span class="v" id="stSel">—</span><span class="s">선택 사진 탭에서 고쳐요</span></div>
         <div class="stat-card"><span class="k">EXIF 기록</span><span class="v" id="stWrote">—</span><span class="s" id="stWroteSub"></span></div>
       </div>
-      <div class="panel grow bare">
-        <div class="pbody">
-      <div id="grid" class="grid" role="listbox" aria-multiselectable="true" aria-label="사진"></div>
-      <div id="tableBox" class="tablebox" hidden>
-        <table class="exif">
-          <thead><tr><th>파일</th><th>촬영 일시</th><th>조리개</th><th>셔터</th><th>초점거리</th><th>위치</th><th>제목</th><th>등급</th><th>메모</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-        </div>
-      </div>
       <div class="actbar" id="actBar" role="toolbar" aria-label="선택한 사진">
         <span class="ab-n" id="photoSub"></span>
         <button class="abbtn" type="button" id="selAll"><svg class="ic" aria-hidden="true"><use href="#i-select-all"/></svg>전체 선택</button>
@@ -144,10 +133,21 @@
         <button class="abbtn" type="button" id="exclBtn" disabled title="선택한 사진을 이번 작업(EXIF 쓰기 · 파일명 · 내보내기 · 업로드)에서 빼요. 파일은 지우지 않아요"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg><span class="lb">제외</span></button>
         <button class="abbtn" type="button" id="copyDown" hidden><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>첫 행 값 아래로 복사</button>
         <button class="abbtn pro" type="button" id="memoBtn" title="휴대폰 등에 적어 둔 컷별 기록(CSV · JSON)을 각 사진에 맞춰 채워요">촬영 메모 불러오기 <svg class="crown" role="img" aria-label="Pro"><use href="#i-crown"/></svg></button>
-        <span class="ab-sep"></span>
+        <span class="grow"></span>
         <div class="seg icons" role="group" aria-label="보기">
           <button type="button" id="viewGrid" aria-pressed="true" title="그리드" aria-label="그리드"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
           <button type="button" id="viewTable" aria-pressed="false" title="36컷 숫자를 빠르게 넣을 때 (Enter 로 아래 칸, 엑셀에서 붙여넣기)" aria-label="표"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+        </div>
+      </div>
+      <div class="panel grow bare">
+        <div class="pbody">
+      <div id="grid" class="grid" role="listbox" aria-multiselectable="true" aria-label="사진"></div>
+      <div id="tableBox" class="tablebox" hidden>
+        <table class="exif">
+          <thead><tr><th>파일</th><th>촬영 일시</th><th>조리개</th><th>셔터</th><th>초점거리</th><th>위치</th><th>제목</th><th>등급</th><th>메모</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
         </div>
       </div>
     </section>
@@ -230,19 +230,20 @@
       <b>먼저 사진 폴더를 열어 주세요</b><p class="muted small nomargin">폴더를 창에 끌어다 놓아도 돼요</p>
       <button class="btn pri" type="button" data-act="open">폴더 열기 <kbd>Ctrl+O</kbd></button></div>
     <section>
-      <div class="f2top">
-        <span class="pill ok" id="f2Pill"><svg class="ic sm" aria-hidden="true"><use id="f2PillIc" href="#i-check"/></svg><span id="f2PillT">이름 충돌 없음</span></span>
-        <span class="faint small" id="f2Sum"></span>
-        <span class="warn small" id="f2Warn" hidden></span>
-      </div>
-      <div class="f2list" id="renameRows" role="listbox" aria-multiselectable="true" aria-label="사진 이름 미리보기"></div>
-      <p id="msg1" class="msg" role="status"></p>
       <div class="actbar" id="f2Bar" role="toolbar" aria-label="선택한 사진">
         <span class="ab-n" id="f2Sub"></span>
         <button class="abbtn" type="button" id="f2All"><svg class="ic" aria-hidden="true"><use href="#i-select-all"/></svg>전체 선택</button>
+        <button class="abbtn" type="button" id="f2None"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>선택 해제</button>
+        <button class="abbtn" type="button" id="f2View" title="사진을 크게 봐요 (더블클릭)"><svg class="ic" aria-hidden="true"><use href="#i-zoom"/></svg>크게 보기</button>
         <button class="abbtn" type="button" id="f2Excl" disabled title="선택한 사진을 이번 작업에서 빼요 (1단계와 같이 적용돼요). 파일은 지우지 않아요"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg>제외</button>
         <button class="abbtn" type="button" id="f2Incl" disabled><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>다시 포함</button>
+        <span class="grow"></span>
+        <span class="faint small" id="f2Sum"></span>
+        <span class="pill ok" id="f2Pill"><svg class="ic sm" aria-hidden="true"><use id="f2PillIc" href="#i-check"/></svg><span id="f2PillT">이름 충돌 없음</span></span>
       </div>
+      <p class="warn small nomargin" id="f2Warn" hidden></p>
+      <div class="f2list" id="renameRows" role="listbox" aria-multiselectable="true" aria-label="사진 이름 미리보기"></div>
+      <p id="msg1" class="msg" role="status"></p>
     </section>
   </main>
   <aside class="insp">

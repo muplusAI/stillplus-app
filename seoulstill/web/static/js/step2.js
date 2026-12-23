@@ -82,8 +82,9 @@ const Files = (() => {
     $("orgBox").classList.toggle("off", !orgOn());
     const b = $("orgBtn");
     b.textContent = !orgOn() ? T("이름 바꾸기 · {0}장", j.changed) : isCopy() ? T("새 이름으로 복사 · {0}장", j.changed) : T("이름 바꾸고 정리 · {0}장", j.changed);
-    $("f2Warn").hidden = !j.scandate;
-    $("f2Warn").textContent = j.scandate ? T("촬영일이 없는 {0}장은 이름에 스캔일(파일 날짜)을 써요 — 1단계에서 촬영일을 넣어 주세요", j.scandate) : "";
+    $("f2Warn").hidden = !(j.nodate || j.scandate);
+    $("f2Warn").textContent = j.nodate ? T("촬영일이 없는 {0}장은 그대로 둬요 — 1단계에서 촬영일을 넣거나, 날짜 기준을 '스캔일'로 바꿔 주세요", j.nodate)
+      : j.scandate ? T("촬영일이 없는 {0}장은 이름에 스캔일(파일 날짜)을 써요 — 1단계에서 촬영일을 넣어 주세요", j.scandate) : "";
     $("f2Next").hidden = !(done || (!j.changed && !bad && j.same));   // 정리를 마쳤거나 바꿀 것이 없을 때만
     b.disabled = !j.changed || bad || (orgOn() && !j.on);
     bar();
@@ -110,8 +111,9 @@ const Files = (() => {
   function bar() {
     const st = last?.rows || [], exSel = sel.filter((i) => st[i]?.state === "ex"), inSel = sel.filter((i) => st[i] && st[i].state !== "ex");
     $("f2Excl").disabled = !inSel.length; $("f2Incl").disabled = !exSel.length;
-    const head = [T("{0}장 변경", last?.changed || 0)]; if (last?.excluded) head.push(T("{0}장 제외", last.excluded));
-    $("f2Sub").textContent = sel.length ? T("{0}장 선택됨", sel.length) : head.join(" · ");
+    $("f2All").hidden = !!sel.length; $("f2None").hidden = $("f2View").hidden = !sel.length;
+    $("f2Excl").hidden = !inSel.length; $("f2Incl").hidden = !exSel.length;
+    $("f2Sub").textContent = sel.length ? T("{0}장 선택", sel.length) : T("{0}장", st.length);
   }
   async function exclude(rowsToFlip, on) {
     if (!rowsToFlip.length) return;
@@ -177,6 +179,8 @@ const Files = (() => {
       $("dest").onchange = destChanged;
       $("orgBtn").onclick = run;
       $("f2All").onclick = () => { sel = (last?.rows || []).map((r) => r.row); rows(); bar(); };
+      $("f2None").onclick = () => { sel = []; rows(); bar(); };
+      $("f2View").onclick = () => Viewer.open(sel[0]);
       $("f2Excl").onclick = () => exclude(sel.filter((i) => last.rows[i].state !== "ex"), true);
       $("f2Incl").onclick = () => exclude(sel.filter((i) => last.rows[i].state === "ex"), false);
       chips();

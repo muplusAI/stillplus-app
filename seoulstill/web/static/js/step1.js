@@ -250,7 +250,10 @@ const Exif = (() => {
     const n = S.sel.length;
     $("stSel").textContent = T("{0}장", n);
     const tot = S.photos.length, exn = S.photos.filter((p) => p.ex).length;
-    $("photoSub").textContent = T("{0}장", tot) + (n ? " · " + T("{0}장 선택", n) : "") + (exn ? " · " + T("제외 {0}장", exn) : "");
+    $("photoSub").textContent = n ? T("{0}장 선택", n) : T("{0}장", tot) + (exn ? " · " + T("제외 {0}장", exn) : "");
+    // 안 골랐을 때는 '전체 선택'만, 고르면 그 사진으로 할 수 있는 일만
+    $("selAll").hidden = !!n;
+    for (const id of ["selNone", "viewBtn", "editBtn", "exclBtn"]) $(id).hidden = !n;
     $("exclBtn").disabled = !n;
     $("exclBtn").querySelector(".lb").textContent = n && S.sel.every((i) => S.photos[i].ex) ? T("다시 포함") : T("제외");
     $("exclBtn").querySelector("use").setAttribute("href", n && S.sel.every((i) => S.photos[i].ex) ? "#i-eye" : "#i-eye-off");
