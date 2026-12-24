@@ -1,4 +1,4 @@
-// 사진 정보 보기 — 오른쪽 패널의 '사진 정보' 탭과 크게 보기 창이 같이 쓴다. 파일에 들어 있는 EXIF 를 보여 주기만 한다.
+// 사진 정보 보기 — 1단계 오른쪽 패널(사진을 골랐을 때) · 값 고치기 창과 크게 보기 창이 같이 쓴다. 파일에 들어 있는 EXIF 를 보여 주기만 한다.
 // 크게 보기 — 1단계 더블클릭 · 돋보기 · Space. ← → 로 넘기고, 사진을 클릭하면 실제 크기(100%).
 "use strict";
 
@@ -12,7 +12,6 @@ const PhotoInfo = {
     if (j.empty) box.append(el("p", "pinote", rows.length === 1 ? T("이 사진에는 아직 촬영 정보가 없어요") : T("아직 촬영 정보가 없는 사진들이에요")));
     for (const g of j.groups) {
       if (!g.rows.length) continue;
-      box.append(el("h3", "isec", g.title));
       const dl = el("dl", "pinfo");
       for (const r of g.rows) {
         const dd = el("dd");

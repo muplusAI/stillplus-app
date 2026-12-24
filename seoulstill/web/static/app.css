@@ -483,8 +483,6 @@ body.nopanel .insp { display: none; }
 #rollBox { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px 10px; align-items: center; }
 #rollBox > .lab { margin: 0; color: var(--faint); }
 #rollBox > :is(.chk, .two, p, .isec) { grid-column: 1 / -1; }
-#rollBox > .chk { margin: 0 0 0 80px; }
-#rollBox > .two .lab { margin: 0 0 4px; color: var(--faint); }
 .insp .lab { color: var(--faint); }
 /* 켜고 끄는 옵션은 오른쪽 토글로 */
 .insp .chk:has(> input[type=checkbox]) { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 12px; }
@@ -494,7 +492,6 @@ body.nopanel .insp { display: none; }
 .insp .chk > input[type=checkbox]:checked::after { left: 14px; }
 .insp .chk > input[type=checkbox]:disabled { opacity: .45; cursor: default; }
 .insp .chk > input[type=checkbox]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-#rollBox > .chk { flex-direction: row; justify-content: flex-start; }   /* '다른 마운트 렌즈도 보기'는 칸 아래 작은 토글 */
 
 /* 1단계: 사진은 패널 없이 캔버스 위에, 선택 동작은 사진 위에 고정된 한 줄 (0.6.0 — 전에는 아래에 떠 있어 사진을 가렸다) */
 #page0 .panel.bare { background: none; box-shadow: none; border-radius: 0; }
@@ -846,13 +843,17 @@ dialog.apply .lab { margin: 14px 0 4px; }
 dialog.apply .chk { align-items: center; }
 .apparts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 6px 24px; }
 .apparts.off { opacity: .45; }
-/* 오른쪽 패널: 사진 정보(보기) · 정보 입력 */
-.insptabs { padding: 14px 16px 10px; border-bottom: 1px solid var(--border); }
-.insptabs .seg button { flex: 1 1 0; }
-.insptabs + .insp-body { padding-top: 12px; }
-#rollBody { padding-top: 12px; }
-.pihead { display: flex; flex-direction: column; gap: 2px; margin: 0; }
-.pihead b { font-size: calc(14px * var(--fz)); overflow-wrap: anywhere; }
+/* 1단계 오른쪽 패널: 안 고르면 정보 입력, 고르면 사진 정보 */
+.insphead { display: flex; align-items: flex-start; gap: 8px; padding: 16px 16px 12px; }
+.insphead h2 { margin: 0 0 2px; font-size: calc(15px * var(--fz)); font-weight: 600; }
+.insphead p { overflow-wrap: anywhere; }
+.insphead .icbtn { margin: -4px -6px 0 0; }
+.insphead + .insp-body, #rollBody { padding-top: 0; }
+#rollBox { gap: 10px; }
+#rollBox .keep { grid-column: 2; margin-top: -6px; color: var(--faint); font-size: calc(12px * var(--fz)); }
+#rollBox .row { gap: 8px; }
+#push:empty { display: none; }
+.pinfo + .pinfo { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 .pinfo { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 7px 10px; margin: 6px 0 0; font-size: calc(13px * var(--fz)); }
 .pinfo dt { color: var(--faint); }
 .pinfo dd { margin: 0; overflow-wrap: anywhere; user-select: text; }

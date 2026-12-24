@@ -185,6 +185,8 @@ def roll_to_tags(roll: RollInfo, frame: FrameInfo | None = None) -> dict[str, ob
                 t["FocalLength"] = lens.focal_length
         if lens.max_aperture:
             t["MaxApertureValue"] = lens.max_aperture
+    if not film and roll.exposure_iso:
+        t["ISO"] = roll.exposure_iso          # 필름을 안 골라도 넣은 ISO 는 쓴다
     if film:
         iso = roll.exposure_iso or film.iso
         if iso:

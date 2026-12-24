@@ -47,7 +47,7 @@ const Dialogs = (() => {
     const j = await api("settings");
     opt($("sLang"), j.languages, j.language);
     opt($("sTheme"), j.themes, j.theme); opt($("sFz"), j.sizes, j.fz);
-    $("sArtist").value = j.artist; $("sReopen").checked = j.reopen;
+    $("sArtist").value = j.artist; $("sReopen").checked = j.reopen; $("sBackup").checked = j.write_backup; $("sMemoDesc").checked = j.write_memo_desc;
     $("setVer").textContent = `${j.name} ${j.version}`; $("sExif").textContent = j.exiftool; $("sExif").className = App.P?.exiftool ? "ok" : "bad";
     if (App.pro) { const L = await api("license"); App.lic = L; planBox(L); }
     $("sKeyMsg").textContent = "";
@@ -119,10 +119,12 @@ const Dialogs = (() => {
         if (window.pywebview) api("restart"); else alertBox(T("브라우저로 열었을 때는 앱을 직접 다시 실행해 주세요."));
       }
     };
-    $("sArtist").oninput = () => { api("set_setting", { key: "artist", value: $("sArtist").value }, { quiet: true }); Exif.showArtist($("sArtist").value.trim()); };
+    $("sArtist").oninput = () => { api("set_setting", { key: "artist", value: $("sArtist").value }, { quiet: true }); };
     $("sTheme").onchange = () => { Look.apply($("sTheme").value, Look.fz); api("set_setting", { key: "theme", value: $("sTheme").value }); };
     $("sFz").onchange = () => { Look.apply(Look.theme, $("sFz").value); api("set_setting", { key: "fz", value: $("sFz").value }); };
     $("sReopen").onchange = () => api("set_setting", { key: "reopen", value: $("sReopen").checked });
+    $("sBackup").onchange = () => api("set_setting", { key: "write_backup", value: $("sBackup").checked });
+    $("sMemoDesc").onchange = () => api("set_setting", { key: "write_memo_desc", value: $("sMemoDesc").checked });
     $("sAct").onclick = async () => { const j = await api("lic_activate", { key: $("sKey").value }); App.lic = j.license; $("sKeyMsg").textContent = j.msg; planBox(j.license); };
     $("sTrial").onclick = async () => { const j = await api("lic_trial"); App.lic = j.license; planBox(j.license); };
     $("sOff").onclick = async () => { const j = await api("lic_off"); App.lic = j.license; planBox(j.license); };

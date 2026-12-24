@@ -188,13 +188,13 @@ def test_photo_info_shows_file_values_and_pending(fresh, roll):
     b = fresh(_et())
     st = b.api_open({"path": str(roll)})
     j = b.api_photo_info({"rows": []})
-    assert not st["has_exif"] and j["empty"] and not j["pending"] and _find(j, "카메라")["val"] == ""
+    assert not any(st["now"].values()) and j["empty"] and not j["pending"] and _find(j, "카메라")["val"] == ""
     b.api_set({"rows": [0], "key": "f", "val": "2.8"})
     r = b.api_write({"roll": ROLL})
     assert r["recent"]["camera"][0] == "Leica M6" and r["recent"]["film"][0] == "Kodak Portra 400"
     wait(b, "write")
     st = b.api_open({"path": str(roll)})
-    assert st["has_exif"]
+    assert st["now"]["camera"] == "Leica M6" and st["now"]["film"] == "Kodak Portra 400" and st["now"]["date"] == "2026-04-05"
     j = b.api_photo_info({"rows": []})
     assert _find(j, "카메라")["val"] == "Leica M6" and _find(j, "촬영 일시")["val"] == "2026-04-05 12:00"
     assert _find(j, "조리개")["val"] == "f/2.8 (1장)" and "3장 중 1장" in _find(j, "조리개")["tip"] and not j["pending"]
@@ -294,10 +294,38 @@ def test_scanner_is_not_a_camera(fresh, roll):
     b = fresh(_et())
     b.et.write(sorted(roll.glob("*.jpg")), {"Make": "NORITSU KOKI", "Model": "EZ Controller"}, backup=False)
     st = b.api_open({"path": str(roll)})
-    assert not st["has_exif"] and st["roll"]["camera"] == "" and [p["st"] for p in st["photos"]] == [""] * 3
+    assert not any(st["now"].values()) and st["roll"]["camera"] == "" and [p["st"] for p in st["photos"]] == [""] * 3
     j = b.api_photo_info({"rows": [0, 1]})
     assert _find(j, "카메라")["val"] == "" and _find(j, "스캐너")["val"] == "NORITSU KOKI EZ Controller" and j["empty"]
     assert b.api_files_plan({"tokens": ["camera", "frame"], "sep": "-", "org": {"on": False}})["rows"][0]["dst"] == "01.jpg"
     assert b.api_write_plan({"roll": ROLL})["changes"] == []          # 늘 하는 일이라 덮어쓴다고 겁주지 않음
     b.api_roll({"roll": {**ROLL, "camera": "Nikon FM2"}})
     assert _find(b.api_photo_info({"rows": [0]}), "카메라")["new"] == "Nikon FM2"
+
+
+def test_one_panel_keeps_file_values(fresh, roll):
+    """모르는 장비 · 섞인 값은 '그대로 · 값'으로 보이고, 빈칸으로 쓰면 파일의 값이 남는다. 필름 없이 넣은 ISO 도 쓴다."""
+    b = fresh(_et())
+    fs = sorted(roll.glob("*.jpg"))
+    b.et.write(fs, {"Make": "Zorki", "Model": "Zorki 4K", "LensModel": "Jupiter-8"}, backup=False)
+    b.et.write(fs[:1], {"XPTitle": "하나"}, backup=False)
+    st = b.api_open({"path": str(roll)})
+    assert st["now"]["camera"].endswith("Zorki 4K") and st["now"]["lens"] == "Jupiter-8" and st["now"]["title"]
+    r = {"camera": "", "lens": "", "film": "", "iso": "200", "date": "", "title": "", "subject": "", "rating": None}
+    assert b.api_write_plan({"roll": r})["iso"] == 200
+    b.api_write({"roll": r})
+    assert wait(b, "write").ok == 3
+    ex = b.et.read(fs)
+    assert [e.get("Model") for e in ex] == ["Zorki 4K"] * 3 and [e.get("LensModel") for e in ex] == ["Jupiter-8"] * 3
+    assert [e.get("ISO") for e in ex] == [200] * 3 and ex[0]["XPTitle"] == "하나"
+
+
+def test_write_options_live_in_settings(fresh, roll):
+    b = fresh(_et())
+    s = b.api_settings({})
+    assert s["write_backup"] is False and s["write_memo_desc"] is True
+    b.api_set_setting({"key": "write_backup", "value": True})
+    assert b.api_settings({})["write_backup"] is True
+    b.api_open({"path": str(roll)})
+    b.api_write({"roll": ROLL})
+    assert wait(b, "write").ok == 3 and len(list((roll / "_original").glob("*.jpg"))) == 3

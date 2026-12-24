@@ -133,7 +133,7 @@ class Core:
         except ValueError:
             start = None
         return RollInfo(camera=ps.camera(r.get("camera") or ""), lens=ps.lens(r.get("lens") or ""), film=film,
-                        exposure_iso=iso if film and iso and iso != film.iso else None, start=start,
+                        exposure_iso=iso if iso and not (film and iso == film.iso) else None, start=start,
                         artist=str(i18n.setting("artist", "") or "").strip(),
                         title=(r.get("title") or "").strip(), subject=(r.get("subject") or "").strip(),
                         rating=r.get("rating"))
@@ -301,6 +301,7 @@ class Core:
         return {"name": __app_name__, "language": i18n.saved_choice(), "lang": i18n.LANG,
                 "languages": [["system", tr("시스템 언어 따르기")]] + [[k, v] for k, v in i18n.LANGUAGES.items()],
                 "artist": str(i18n.setting("artist", "") or ""), "reopen": bool(i18n.setting("reopen_last", True)),
+                "write_backup": bool(i18n.setting("write_backup", False)), "write_memo_desc": bool(i18n.setting("write_memo_desc", True)),
                 **self.look(),
                 "themes": [["dark", tr("어두운 화면")], ["light", tr("밝은 화면")], ["system", tr("시스템 설정 따르기")]],
                 "sizes": [["m", tr("보통")], ["l", tr("크게")], ["xl", tr("아주 크게")]],
@@ -314,6 +315,8 @@ class Core:
             i18n.set_setting("artist", str(val or "").strip())
         elif key == "reopen":
             i18n.set_setting("reopen_last", bool(val))
+        elif key in ("write_backup", "write_memo_desc"):
+            i18n.set_setting(key, bool(val))
         elif key == "theme" and val in ("dark", "light", "system"):
             i18n.set_setting("web_theme", val)
         elif key == "fz" and val in ("m", "l", "xl"):

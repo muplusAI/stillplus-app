@@ -162,10 +162,19 @@ class ExifApi:
                 "photos": [self._row(i) for i in range(len(ps))],
                 "history": len(self.history),
                 "roll": rollstate.clean_roll(self.roll_req),
-                "has_exif": any(p.has_camera_info or p.shot_date or p.exif.get("FNumber") for p in ps),
+                "now": self._now(),
                 "load": self.load_count,
                 "memo": self._memo_info(),
             }
+
+    def _now(self) -> dict:
+        """파일에 이미 들어 있는 값(폴더 전체) — '정보 입력'의 빈칸에 '그대로 · 값'으로 보인다."""
+        if not self.photos:
+            return {}
+        rows = [x for g in self.api_photo_info({"rows": []})["groups"] for x in g["rows"]]
+        val = {x.get("key"): x["val"] for x in rows}
+        return {"camera": val.get("Model", ""), "lens": val.get("LensModel", ""), "film": val.get("XPKeywords", ""), "iso": val.get("ISO", ""),
+                "date": self._merged([p.shot_date.isoformat() if p.shot_date else "" for p in self.photos])["val"], "title": val.get("XPTitle", "")}
 
     def _row(self, i: int) -> dict:
         p = self.photos[i]
@@ -333,7 +342,7 @@ class ExifApi:
                 vals = [show(p.exif) for p in ps]
                 if tag == "Rating":
                     vals = ["" if v == "0" else v for v in vals]
-                line = {"label": label, **self._merged(vals)}
+                line = {"label": label, "key": tag, **self._merged(vals)}
                 seen = seen or bool(line["val"] and show is not scanner)
                 if tag == "Rating" and line["val"].isdigit():
                     line["stars"] = min(5, int(line["val"]))
@@ -419,7 +428,7 @@ class ExifApi:
             return {"n": n, "nodate": nodate, "changes": changes,
                     "camera": roll.camera.name if roll.camera else "",
                     "lens": roll.lens.name if roll.lens else "",
-                    "film": roll.film.name if roll.film else "", "date": roll.start.isoformat() if roll.start else ""}
+                    "film": roll.film.name if roll.film else "", "iso": roll.exposure_iso or (roll.film.iso if roll.film else None), "date": roll.start.isoformat() if roll.start else ""}
 
     # ------------------------------------------------------------ EXIF 쓰기 (뒤에서 실행, 화면은 status 로 확인)
     def api_write(self, req):
@@ -439,13 +448,13 @@ class ExifApi:
                               film=roll.film.name if roll.film else "")
             except Exception:  # noqa: BLE001
                 pass
-            memo_desc = req.get("memo_desc", True)
+            memo_desc = req.get("memo_desc", bool(i18n.setting("write_memo_desc", True)))
             jobs = [(i, p, self.tags_for(i, roll, memo_desc))
                     for i, p in enumerate(self.photos) if not p.excluded]
             self.status = {}
             self.roll_dirty = self.frames_touched = True      # 쓴 값은 다시 열어도 그대로 보이게
             self.schedule_save()
-        backup = bool(req.get("backup"))
+        backup = bool(req.get("backup", i18n.setting("write_backup", False)))
         self.start_job("write", lambda job: self._write(job, jobs, backup), total=len(jobs))
         return {"total": len(jobs), "recent": self._remember_gear(self.roll_req)}
 
