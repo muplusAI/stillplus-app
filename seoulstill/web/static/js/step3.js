@@ -34,16 +34,6 @@ function curveLut(points) {
 }
 const defaultAdj = () => ({ curves: { rgb: [[0, 0], [255, 255]], r: [[0, 0], [255, 255]], g: [[0, 0], [255, 255]], b: [[0, 0], [255, 255]] },
                             temperature: 0, saturation: 0, rotate: 0, angle: 0, flip: false, auto_crop: true });
-// 꺼 둔 구역(a.off: geo · tone · color)을 뺀 실제 적용 값 — core/imaging.py Adjust.effective() 와 같다
-const effAdj = (a) => {
-  if (!a || !a.off || !a.off.length) return a;
-  const b = JSON.parse(JSON.stringify(a));
-  if (b.off.includes("geo")) { b.rotate = 0; b.angle = 0; b.flip = false; }
-  if (b.off.includes("tone")) b.curves = defaultAdj().curves;
-  if (b.off.includes("color")) { b.temperature = 0; b.saturation = 0; }
-  b.off = [];
-  return b;
-};
 const isIdentity = (a) => !a || (!a.temperature && !a.saturation && !a.rotate && !a.angle && !a.flip && ["rgb", "r", "g", "b"].every((c) => isLinear(a.curves[c])));
 const straightenScale = (w, h, angle) => { const th = (Math.abs(angle) * Math.PI) / 180; return Math.cos(th) + Math.max(w / h, h / w) * Math.sin(th); };
 
@@ -128,7 +118,7 @@ class CurveEditor {
 const Edit = (() => {
   const CH = [["rgb", "RGB", null], ["r", K("빨강"), "#E5736B"], ["g", K("초록"), "#7BC48E"], ["b", K("파랑"), "#6FA0E0"]];   // null = 테마 글자색
   const S = { photos: [], idx: 0, ch: "rgb", adj: null, mono: false, img: null, before: false, grid: 3, gridHold: false,
-              filter: "all", clip: null, sel: [], anchor: 0, undo: [], last: "null", dropper: null, hist: null, loadSeq: 0 };
+              filter: "all", sel: [], anchor: 0, undo: [], last: "null", dropper: null, hist: null, loadSeq: 0 };
   let curve;
   const cv = $("eCanvas"), gcv = $("eGrid"), geo = document.createElement("canvas");
   const msg = (t, ok) => { const m = $("msg2"); m.textContent = t || ""; m.style.color = ok ? "var(--ok)" : ""; };
@@ -182,6 +172,7 @@ const Edit = (() => {
     msg("");
     S.idx = (i + S.photos.length) % S.photos.length;
     if (!(S.sel.length > 1 && S.sel.includes(S.idx))) S.sel = [];
+    $("prevAdj").disabled = !S.idx;
     refreshStrip();
     const kid = $("strip").children[S.idx]; if (kid) kid.scrollIntoView({ block: "nearest", inline: "nearest" });
     const seq = ++S.loadSeq;
@@ -219,7 +210,7 @@ const Edit = (() => {
   }
   function render() {
     if (!S.img) return;
-    const a = effAdj(S.adj), before = S.before;
+    const a = S.adj, before = S.before;
     const [ow, oh] = geometrySize(a, before);
     const box = $("viewer").getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     const k = Math.min(1, ((box.width - 2) * dpr) / ow, ((box.height - 2) * dpr) / oh);
@@ -286,12 +277,8 @@ const Edit = (() => {
     $("temp").value = a.temperature; $("sat").value = a.saturation;
     $("tempVal").textContent = a.temperature ? (a.temperature > 0 ? "+" : "") + a.temperature : "0";
     $("satVal").textContent = a.saturation ? (a.saturation > 0 ? "+" : "") + a.saturation : "0";
-    $("angle").value = Math.round(Math.max(-15, Math.min(15, a.angle)) * 10);
+    showAngle(a.angle);
     $("autoCrop").checked = a.auto_crop;
-    for (const [sec, id] of [["geo", "sec0"], ["tone", "sec1"], ["color", "sec2"]]) {
-      const on = !(a.off || []).includes(sec);
-      $(id).querySelector(".sectog input").checked = on; $(id).classList.toggle("off", !on);
-    }
     labels(); geomLabels();
   }
   function syncSpins() {
@@ -307,18 +294,20 @@ const Edit = (() => {
       $("chSeg").querySelector(`[data-ch=${k}]`).textContent = T(n) + (on ? " •" : "");
       if (on) changed.push(T(n));
     }
-    $("curveStatus").textContent = changed.join(" · "); $("curveStatus").classList.toggle("on", !!changed.length);
+    $("curveStatus").textContent = a && a.auto && a.auto.level ? T("자동") : changed.join(" · ");
     const col = [["temperature", K("색온도")], ["saturation", K("채도")]].filter(([k]) => a && a[k]).map(([k, n]) => `${T(n)} ${a[k] > 0 ? "+" : ""}${a[k]}`);
-    $("colorStatus").textContent = col.join(" · "); $("colorStatus").classList.toggle("on", !!col.length);
+    $("colorStatus").textContent = col.join(" · ");
+    $("sec1").classList.toggle("has", !!changed.length); $("sec2").classList.toggle("has", !!col.length);
+    autoState();
     const e = !isIdentity(a);
     $("eChip").textContent = e ? T("개별 보정됨") : T("원본"); $("eChip").classList.toggle("on", e);
   }
   function geomLabels() {
     const a = S.adj || defaultAdj();
-    const parts = [a.angle ? `${a.angle > 0 ? "+" : ""}${a.angle.toFixed(1)}°` : "0.0°"];
-    if (a.rotate) parts.push(`${a.rotate}°`);
+    const parts = a.angle ? [`${a.angle > 0 ? "+" : ""}${a.angle.toFixed(1)}°`] : [];
+    if (a.rotate) parts.push(T("회전 {0}°", a.rotate));
     if (a.flip) parts.push(T("반전"));
-    $("angleStatus").textContent = parts.join(" · "); $("angleStatus").classList.toggle("on", !!(a.angle || a.rotate || a.flip));
+    $("angleStatus").textContent = parts.join(" · "); $("sec0").classList.toggle("has", parts.length > 0 || !a.auto_crop);
     let t;
     if (!a.angle) t = T("기울기가 0이면 자르지 않아요.");
     else if (a.auto_crop && S.img) { const [, , w, h] = geometrySize(a, false); const s = straightenScale(w, h, a.angle); t = T("가장자리 약 {0}% 잘림 · 빈 모서리 없음", Math.round((1 - 1 / (s * s)) * 100)); }
@@ -326,12 +315,53 @@ const Edit = (() => {
     $("cropInfo").textContent = t;
   }
 
+  // 자동 버튼 — 켜져 있으면 색이 켜지고, 다시 누르면 누르기 전 값으로. 손으로 바꾸면 값은 두고 표시만 꺼진다
+  function autoState() {
+    const au = (S.adj && S.adj.auto) || {};
+    $("autoTilt").setAttribute("aria-pressed", String(!!au.tilt)); $("autoLevel").setAttribute("aria-pressed", String(!!au.level));
+    $("autoInfo").hidden = !au.level; $("autoInfo").textContent = au.level ? au.level.text : "";
+    if (au.level) $("autoMode").value = au.level.mode;
+  }
+  const manual = (key) => { if (S.adj && S.adj.auto) { delete S.adj.auto[key]; if (!Object.keys(S.adj.auto).length) delete S.adj.auto; } };
+  const setAuto = (key, v) => { const a = adj(true); a.auto = { ...(a.auto || {}), [key]: v }; };
+  async function tiltToggle() {
+    if (!S.img) return;
+    const row = S.idx, on = S.adj && S.adj.auto && S.adj.auto.tilt;
+    if (on) { manual("tilt"); putAngle(on.prev); return; }
+    const a = S.adj || defaultAdj(), j = await api("edit_auto_tilt", { row, rotate: a.rotate, flip: a.flip });
+    if (j.angle == null || row !== S.idx) return;
+    App.status(j.msg, "ok");
+    if (j.angle) setAuto("tilt", { prev: a.angle });
+    putAngle(j.angle);
+  }
+  async function levelOn() {
+    if (!S.img) return;
+    const row = S.idx, mode = $("autoMode").value, j = await api("edit_auto_level", { row, mode });
+    if (!j.curves || row !== S.idx) return;
+    const a = adj(true), prev = a.auto && a.auto.level ? a.auto.level.prev : a.curves;
+    a.curves = j.curves;
+    if (["rgb", "r", "g", "b"].every((c) => isLinear(j.curves[c]))) { manual("level"); App.status(T("자동 레벨: 이미 맞아요"), "ok"); }
+    else setAuto("level", { mode, prev, text: j.text });
+    setChannel(mode === "rgb" || S.mono ? "rgb" : "r"); changed();
+  }
+  function levelToggle() {
+    const on = S.adj && S.adj.auto && S.adj.auto.level;
+    if (!on) return levelOn();
+    S.adj.curves = on.prev; manual("level"); setChannel(S.ch); changed();
+  }
+  // 구역 하나만 원래대로
+  function resetSec(sec) {
+    const a = adj(true), d = defaultAdj();
+    for (const k of { geo: ["rotate", "angle", "flip", "auto_crop"], tone: ["curves"], color: ["temperature", "saturation"] }[sec]) a[k] = d[k];
+    manual({ geo: "tilt", tone: "level" }[sec]); sync(); changed();
+  }
+
   // 값이 바뀐 뒤 공통: 표시 · 다시 그리기 · 저장 예약
   let saveTimer = null;
   function changed() {
-    labels(); renderSoon();
+    labels(); geomLabels(); renderSoon();
     const p = S.photos[S.idx];
-    if (p) { p.edited = !isIdentity(effAdj(S.adj)); refreshStrip(); }
+    if (p) { p.edited = !isIdentity(S.adj); refreshStrip(); }
     clearTimeout(saveTimer); saveTimer = setTimeout(save, 250);
   }
   async function save() {
@@ -409,12 +439,12 @@ const Edit = (() => {
   }
 
   function setChannel(ch) { S.ch = ch; pressSeg($("chSeg"), "data-ch", ch); sync(); }
-  function setAngle(deg) {
-    deg = Math.round(Math.max(-45, Math.min(45, deg)) * 10) / 10;
-    const a = adj(true); if (a.angle === deg) return;
-    a.angle = deg; $("angle").value = Math.round(Math.max(-15, Math.min(15, deg)) * 10);
-    geomLabels(); changed();
+  const showAngle = (deg) => { $("angle").value = Math.round(Math.max(-15, Math.min(15, deg)) * 10); if (document.activeElement !== $("angleIn")) $("angleIn").value = deg.toFixed(1); };
+  function putAngle(deg) {
+    deg = Math.round(Math.max(-45, Math.min(45, deg || 0)) * 10) / 10;
+    adj(true).angle = deg; showAngle(deg); changed();
   }
+  function setAngle(deg) { manual("tilt"); putAngle(deg); }     // 손으로
   function setDropper(kind) {
     S.dropper = S.dropper === kind ? null : kind;
     for (const b of $$("[data-drop]")) b.setAttribute("aria-pressed", String(b.dataset.drop === S.dropper));
@@ -433,12 +463,12 @@ const Edit = (() => {
     const sample = s.map((v) => Math.round(v / n));
     const a = adj(true), kind = S.dropper;
     const j = await api("edit_dropper", { curves: a.curves, kind, sample, mono: S.mono });
-    if (j.curves) { a.curves = j.curves; $("autoInfo").textContent = j.text; setDropper(kind); sync(); changed(); }
+    if (j.curves) { manual("level"); a.curves = j.curves; msg(j.text, true); setDropper(kind); sync(); changed(); }
   }
 
   // ------------------------------------------------------------ 연결
   function init() {
-    curve = new CurveEditor($("curve"), () => { adj(true).curves[S.ch] = curve.points.map((p) => [...p]); syncSpins(); changed(); }, syncSpins);
+    curve = new CurveEditor($("curve"), () => { manual("level"); adj(true).curves[S.ch] = curve.points.map((p) => [...p]); syncSpins(); changed(); }, syncSpins);
     $("ePrev").onclick = () => load(S.idx - 1); $("eNext").onclick = () => load(S.idx + 1);
     $("undoAdj").onclick = undo; $("applyMany").onclick = applyOpen; $("apGo").onclick = applyRun;
     $$("#applyDlg input").forEach((x) => (x.onchange = applyRefresh));
@@ -446,52 +476,35 @@ const Edit = (() => {
     onSeg($("filterSeg"), "data-f", (v) => { S.filter = v; refreshStrip(); });
     onSeg($("chSeg"), "data-ch", setChannel);
     $("beforeBtn").onclick = () => { S.before = !S.before; $("beforeBtn").setAttribute("aria-pressed", S.before); $("beforeBtn").textContent = S.before ? T("보정 후 보기") : T("보정 전 보기"); render(); };
-    // 구역 켜고 끄기 (v6) — 값은 두고 미리보기 · 내보내기에서만 뺀다
-    $$(".sectog input").forEach((inp) => {
-      inp.onchange = () => {
-        const a = adj(true), s = inp.dataset.sec;
-        a.off = (a.off || []).filter((x) => x !== s);
-        if (!inp.checked) a.off.push(s);
-        inp.closest("details").classList.toggle("off", !inp.checked);
-        changed();
-      };
-    });
-    $("autoTilt").onclick = async () => { if (!S.img) return; const a = S.adj || defaultAdj(); const j = await api("edit_auto_tilt", { row: S.idx, rotate: a.rotate }); if (j.angle != null) { setAngle(j.angle); App.status(j.msg, "ok"); } };
-    for (const b of $$("[data-da]")) b.onclick = () => { const d = Number(b.dataset.da); setAngle(d === 0 ? 0 : ((S.adj && S.adj.angle) || 0) + d); };
+    for (const b of $$("[data-resetsec]")) b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); resetSec(b.dataset.resetsec); };
+    $("autoTilt").onclick = tiltToggle;
+    $("angleIn").onchange = () => { setAngle(Number($("angleIn").value)); $("angleIn").value = S.adj.angle.toFixed(1); };
+    $("angleIn").onkeydown = (e) => { if (e.key === "Enter") $("angleIn").blur(); };
     const ang = $("angle");
     ang.oninput = () => setAngle(Number(ang.value) / 10);
     ang.onpointerdown = () => { S.gridHold = true; drawGrid(); };
     ang.onpointerup = ang.onpointercancel = () => { S.gridHold = false; drawGrid(); };
-    for (const b of $$("[data-rot]")) b.onclick = () => { const a = adj(true); a.rotate = (((a.rotate + Number(b.dataset.rot)) % 360) + 360) % 360; geomLabels(); changed(); };
-    $("flipBtn").onclick = () => { const a = adj(true); a.flip = !a.flip; geomLabels(); changed(); };
-    $("autoCrop").onchange = () => { adj(true).auto_crop = $("autoCrop").checked; geomLabels(); changed(); };
-    $("autoLevel").onclick = async () => {
-      if (!S.img) return;
-      const mode = $("autoMode").value, j = await api("edit_auto_level", { row: S.idx, mode });
-      if (!j.curves) return;
-      adj(true).curves = j.curves; $("autoInfo").textContent = j.text;
-      setChannel(mode === "rgb" || S.mono ? "rgb" : "r"); changed();
-    };
-    $("curvePreset").onchange = () => { const v = $("curvePreset").value; $("curvePreset").value = ""; const p = (S.presets || []).find((x) => x[0] === v); if (p) { curve.set(p[2]); adj(true).curves[S.ch] = p[2].map((q) => [...q]); syncSpins(); changed(); } };
+    for (const b of $$("[data-rot]")) b.onclick = () => { const a = adj(true), d = Number(b.dataset.rot) * (a.flip ? -1 : 1); a.rotate = (((a.rotate + d) % 360) + 360) % 360; changed(); };
+    $("flipBtn").onclick = () => { const a = adj(true); a.flip = !a.flip; a.angle = -a.angle || 0;          // 맞춰 둔 수평이 틀어지지 않게
+      if (a.auto && a.auto.tilt) a.auto.tilt.prev = -a.auto.tilt.prev || 0; showAngle(a.angle); changed(); };
+    $("autoCrop").onchange = () => { adj(true).auto_crop = $("autoCrop").checked; changed(); };
+    $("autoLevel").onclick = levelToggle;
+    $("autoMode").onchange = () => { if (S.adj && S.adj.auto && S.adj.auto.level) levelOn(); };   // 켜져 있으면 바로 다시 계산
+    $("fine").ontoggle = () => { if (!$("fine").open && S.dropper) setDropper(S.dropper); };
+    $("curvePreset").onchange = () => { const v = $("curvePreset").value; $("curvePreset").value = ""; const p = (S.presets || []).find((x) => x[0] === v); if (p) { manual("level"); curve.set(p[2]); adj(true).curves[S.ch] = p[2].map((q) => [...q]); syncSpins(); changed(); } };
     $("cIn").onchange = () => curve.setSel(Number($("cIn").value), null);
     $("cOut").onchange = () => curve.setSel(null, Number($("cOut").value));
     $("cDel").onclick = () => curve.del();
-    $("resetCh").onclick = () => { curve.set(LINEAR); adj(true).curves[S.ch] = LINEAR.map((p) => [...p]); syncSpins(); changed(); };
+    $("resetCh").onclick = () => { manual("level"); curve.set(LINEAR); adj(true).curves[S.ch] = LINEAR.map((p) => [...p]); syncSpins(); changed(); };
     for (const b of $$("[data-drop]")) b.onclick = () => setDropper(b.dataset.drop);
     cv.addEventListener("click", picked);
     for (const [id, key, lab] of [["temp", "temperature", "tempVal"], ["sat", "saturation", "satVal"]]) {
       $(id).oninput = () => { const v = Number($(id).value); adj(true)[key] = v; $(lab).textContent = v ? (v > 0 ? "+" : "") + v : "0"; changed(); };
     }
-    $("copyAdj").onclick = async () => {
-      S.clip = JSON.parse(JSON.stringify(S.adj || defaultAdj()));
-      const j = await api("edit_describe", { adjust: S.clip });
-      $("pasteAdj").disabled = false; $("pasteAdj").title = T("복사됨: ") + j.text; App.status(T("복사됨: ") + j.text, "ok");
-    };
-    $("pasteAdj").onclick = () => { if (S.clip && S.img) { S.adj = JSON.parse(JSON.stringify(S.clip)); sync(); changed(); } };
     $("prevAdj").onclick = async () => {
-      if (S.photos.length < 2) return;
-      const j = await api("edit_photo", { row: (S.idx - 1 + S.photos.length) % S.photos.length });
-      S.adj = j.adjust ? JSON.parse(JSON.stringify(j.adjust)) : null; sync(); changed();
+      if (!S.idx) return;
+      const j = await api("edit_photo", { row: S.idx - 1 });
+      S.adj = j.adjust ? { ...j.adjust, auto: undefined } : null; sync(); changed();
     };
     $("resetAdj").onclick = () => {
       if (isIdentity(S.adj)) return;

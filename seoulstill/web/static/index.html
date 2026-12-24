@@ -319,10 +319,9 @@
       <div class="row"><h2 class="title">이 사진 보정</h2><span class="grow"></span><span id="eChip" class="chip">원본</span><button class="icbtn" type="button" id="undoAdj" disabled title="마지막 보정 되돌리기 (Ctrl+Z)" aria-label="마지막 보정 되돌리기"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg></button></div>
 
       <details class="sec" open id="sec0">
-        <summary><span>① 수평 · 회전</span><span class="status" id="angleStatus"></span><label class="sectog chk sw" title="이 구역 켜기 · 끄기"><input type="checkbox" data-sec="geo" checked aria-label="수평 · 회전 적용"></label></summary>
-        <button class="btn sm full" type="button" id="autoTilt" title="사진에서 긴 수평·수직선을 찾아 자동으로 맞춥니다">자동 수평</button>
-        <div class="row"><span class="muted">기울기</span><span class="grow"></span>
-          <button class="btn sm" type="button" data-da="-0.1">−0.1</button><button class="btn sm" type="button" data-da="0.1">+0.1</button><button class="btn sm" type="button" data-da="0">0</button></div>
+        <summary><span>① 수평 · 회전</span><span class="status" id="angleStatus"></span><button class="icbtn secreset" type="button" data-resetsec="geo" title="이 구역만 원래대로" aria-label="수평 · 회전 원래대로"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button></summary>
+        <button class="btn sm full" type="button" id="autoTilt" aria-pressed="false" title="긴 수평 · 수직선을 찾아 반듯하게 맞춰요. 다시 누르면 전으로 돌아가요">자동 수평</button>
+        <div class="row"><label class="muted" for="angleIn">기울기</label><span class="grow"></span><input id="angleIn" class="in mono anglein" type="number" min="-45" max="45" step="0.1" value="0.0"><span class="muted">°</span></div>
         <input type="range" id="angle" min="-150" max="150" step="1" value="0" aria-label="기울기">
         <div class="row"><button class="btn sm" type="button" data-rot="-90"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>90°</button><button class="btn sm" type="button" data-rot="90"><svg class="ic" aria-hidden="true"><use href="#i-rotate-cw"/></svg>90°</button><button class="btn sm" type="button" id="flipBtn">좌우 반전</button></div>
         <label class="chk"><input type="checkbox" id="autoCrop" checked> 기울인 만큼 가장자리 자동으로 잘라내기</label>
@@ -330,10 +329,10 @@
       </details>
 
       <details class="sec" id="sec1">
-        <summary><span>② 톤 · 커브</span><span class="status" id="curveStatus"></span><label class="sectog chk sw" title="이 구역 켜기 · 끄기"><input type="checkbox" data-sec="tone" checked aria-label="톤 · 커브 적용"></label></summary>
-        <div class="row nowrap"><button class="btn sm chipon" type="button" id="autoLevel">자동 레벨</button>
+        <summary><span>② 톤 · 커브</span><span class="status" id="curveStatus"></span><button class="icbtn secreset" type="button" data-resetsec="tone" title="이 구역만 원래대로" aria-label="톤 · 커브 원래대로"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button></summary>
+        <div class="row nowrap"><button class="btn sm" type="button" id="autoLevel" aria-pressed="false" title="어두운 끝과 밝은 끝 0.5%를 잘라 검정 · 흰색을 맞춰요. 다시 누르면 전으로 돌아가요">자동 레벨</button>
           <select id="autoMode" class="in"><option value="rgb">밝기만 (RGB)</option><option value="ch">채널별 (색 틀어짐 보정)</option></select></div>
-        <p id="autoInfo" class="muted small">히스토그램 양 끝 0.5%를 잘라 검정·흰색을 맞춥니다.</p>
+        <p id="autoInfo" class="muted small" hidden></p>
         <p class="lab">커브</p>
         <div class="seg" role="group" aria-label="채널" id="chSeg">
           <button type="button" data-ch="rgb" aria-pressed="true">RGB</button>
@@ -343,6 +342,7 @@
         </div>
         <select id="curvePreset" class="in"></select>
         <canvas id="curve" class="curve" width="300" height="300" title="빈 곳 클릭: 점 추가 · 끌기: 조정 · 더블클릭/Delete: 점 삭제"></canvas>
+        <details id="fine" class="fine"><summary><span>세밀 조정</span></summary>
         <div class="io"><label class="muted small" for="cIn">입력</label><label class="muted small" for="cOut">출력</label><span></span>
           <input id="cIn" class="in mono" type="number" min="0" max="255"><input id="cOut" class="in mono" type="number" min="0" max="255"><button class="btn sm" type="button" id="cDel">점 삭제</button></div>
         <div class="row">
@@ -351,10 +351,11 @@
           <button class="btn sm" type="button" data-drop="white" aria-pressed="false" title="사진에서 가장 밝아야 할 곳을 클릭">흰점</button>
           <button class="btn sm" type="button" id="resetCh">채널 초기화</button>
         </div>
+        </details>
       </details>
 
       <details class="sec" id="sec2">
-        <summary><span>③ 색</span><span class="status" id="colorStatus"></span><label class="sectog chk sw" title="이 구역 켜기 · 끄기"><input type="checkbox" data-sec="color" checked aria-label="색 적용"></label></summary>
+        <summary><span>③ 색</span><span class="status" id="colorStatus"></span><button class="icbtn secreset" type="button" data-resetsec="color" title="이 구역만 원래대로" aria-label="색 원래대로"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button></summary>
         <div class="row"><label for="temp">색온도</label><span class="grow"></span><span id="tempVal" class="muted mono">0</span></div>
         <input type="range" id="temp" min="-100" max="100" value="0">
         <div class="row"><label for="sat">채도</label><span class="grow"></span><span id="satVal" class="muted mono">0</span></div>
@@ -363,15 +364,11 @@
       <p id="msg2" class="msg" role="status"></p>
     </div>
     <div class="insp-foot">
-      <div class="grid3">
-        <button class="btn sm" type="button" id="copyAdj">설정 복사</button>
-        <button class="btn sm" type="button" id="pasteAdj" disabled title="복사한 설정 없음">붙여넣기</button>
-        <button class="btn sm" type="button" id="prevAdj" title="바로 앞 사진의 보정 값을 그대로 가져옵니다">이전 사진 값</button>
-      </div>
       <div class="grid2">
+        <button class="btn sm" type="button" id="prevAdj" title="바로 앞 사진의 보정 값을 그대로 가져옵니다">이전 사진 값</button>
         <button class="btn sm" type="button" id="resetAdj">이 사진 초기화</button>
-        <button class="btn sm chipon" type="button" id="applyMany" title="이 사진의 보정 값, 또는 자동 레벨을 여러 장에 한 번에 넣어요">여러 장에 적용…</button>
       </div>
+      <button class="btn sm" type="button" id="applyMany" title="이 사진의 보정 값, 또는 자동 레벨을 여러 장에 한 번에 넣어요">여러 장에 적용…</button>
       <button class="btn pri" type="button" data-go="3">다음: 내보내기<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     </div>
   </aside>
@@ -710,7 +707,8 @@
         <ul class="helplist">
           <li>수평(자동 · 미세 조정 · 격자), 90° 회전 · 좌우 반전, 톤 커브(자동 레벨 · 스포이트), 색온도 · 채도를 맞춰요.</li>
           <li>[여러 장에 적용…]으로 이 사진의 값이나 자동 레벨을 고른 사진 · 전체 사진에 한 번에 넣어요. 필름 스트립에서 Ctrl 또는 Shift 를 누르고 클릭하면 여러 장을 골라요.</li>
-          <li>구역마다 켜고 끄는 스위치가 있어요. 끄면 값은 남겨 두고 미리보기와 내보내기에서만 빠져요.</li>
+          <li>자동 수평과 자동 레벨은 다시 누르면 누르기 전으로 돌아가요. 값을 직접 바꾸면 자동 표시가 꺼져요.</li>
+          <li>보정한 구역에는 ↺ 가 나와요. 누르면 그 구역만 원래대로 돌아가요.</li>
           <li>보정 값은 사진 폴더의 .stillplus.json 에 저장돼요. 원본 사진은 바뀌지 않아요.</li>
         </ul>
         <h3 id="hs3">4 · 내보내기</h3>

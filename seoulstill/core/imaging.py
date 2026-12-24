@@ -12,7 +12,22 @@ from .curves import CHANNELS, channel_luts, curve_lut, default_curves, is_linear
 from ..i18n import tr
 
 
-SECTIONS = ("geo", "tone", "color")   # 보정 구역 (화면의 ① ② ③)
+# 보정 구역 (화면의 ① ② ③) 과 거기 든 값
+SECTIONS = {"geo": ("rotate", "angle", "flip", "auto_crop"), "tone": ("curves",), "color": ("temperature", "saturation")}
+
+
+def _clean_auto(d) -> dict:
+    out = {}
+    try:
+        if d and d.get("tilt"):
+            out["tilt"] = {"prev": float(d["tilt"].get("prev") or 0)}
+        if d and d.get("level"):
+            v = d["level"]
+            out["level"] = {"mode": "ch" if v.get("mode") == "ch" else "rgb", "text": str(v.get("text") or ""),
+                            "prev": {c: [[int(x), int(y)] for x, y in v["prev"][c]] for c in CHANNELS}}
+    except (AttributeError, KeyError, TypeError, ValueError):
+        pass
+    return out
 
 
 @dataclass
@@ -25,7 +40,9 @@ class Adjust:
     angle: float = 0.0    # 수평 맞추기 기울기 (도, + 시계 방향), -45 ~ 45
     flip: bool = False    # 좌우 반전
     auto_crop: bool = True  # 기울인 만큼 가장자리 잘라내기 (빈 모서리 없애기)
-    off: list = field(default_factory=list)  # 꺼 둔 구역 — 값은 두고 적용만 안 함: "geo"(수평·회전) · "tone"(톤·커브) · "color"(색)
+    # 켜져 있는 자동 보정과 누르기 전 값 — 다시 누르면 돌아간다. {"tilt": {"prev": 각도}, "level": {"mode", "prev": 커브, "text"}}
+    # 표시용이라 그리기에는 안 쓴다. 값을 손으로 바꾸거나 다른 사진에 복사하면 뺀다
+    auto: dict = field(default_factory=dict)
 
     def is_identity(self) -> bool:
         return (not self.temperature and not self.saturation and not self.rotate
@@ -35,29 +52,15 @@ class Adjust:
     def copy(self) -> "Adjust":
         return copy.deepcopy(self)
 
-    def effective(self) -> "Adjust":
-        """꺼 둔 구역을 뺀, 실제로 적용할 값."""
-        if not self.off:
-            return self
-        a = self.copy()
-        if "geo" in self.off:
-            a.rotate, a.angle, a.flip = 0, 0.0, False
-        if "tone" in self.off:
-            a.curves = default_curves()
-        if "color" in self.off:
-            a.temperature = a.saturation = 0
-        a.off = []
-        return a
-
     def has_effect(self) -> bool:
-        """사진이 실제로 바뀌는지 (꺼 둔 구역은 빼고). 값만 있고 모두 꺼 두었으면 False."""
-        return not self.effective().is_identity()
+        """사진이 실제로 바뀌는지."""
+        return not self.is_identity()
 
     def to_dict(self) -> dict:
         d = {"curves": self.curves, "temperature": self.temperature, "saturation": self.saturation,
              "rotate": self.rotate, "angle": self.angle, "flip": self.flip, "auto_crop": self.auto_crop}
-        if self.off:
-            d["off"] = list(self.off)
+        if self.auto:
+            d["auto"] = copy.deepcopy(self.auto)
         return d
 
     @classmethod
@@ -67,11 +70,22 @@ class Adjust:
             pts = (d.get("curves") or {}).get(c)
             if pts and len(pts) >= 2:
                 curves[c] = [[int(x), int(y)] for x, y in pts]
-        return cls(curves=curves, temperature=int(d.get("temperature", 0)),
-                   saturation=int(d.get("saturation", 0)), rotate=int(d.get("rotate", 0)) % 360,
-                   angle=float(d.get("angle", 0.0)), flip=bool(d.get("flip", False)),
-                   auto_crop=bool(d.get("auto_crop", True)),
-                   off=[x for x in (d.get("off") or []) if x in SECTIONS])
+        a = cls(curves=curves, temperature=int(d.get("temperature", 0)),
+                saturation=int(d.get("saturation", 0)), rotate=int(d.get("rotate", 0)) % 360,
+                angle=float(d.get("angle", 0.0)), flip=bool(d.get("flip", False)),
+                auto_crop=bool(d.get("auto_crop", True)), auto=_clean_auto(d.get("auto")))
+        # 0.5.0 까지 있던 구역 스위치로 꺼 둔 구역 — 스위치가 없어졌으니 보이던 모습대로 값을 비운다
+        for part in d.get("off") or []:
+            if part in SECTIONS:
+                a.reset(part)
+        return a
+
+    def reset(self, part: str) -> None:
+        """구역 하나(geo · tone · color)를 원래대로."""
+        blank = Adjust()
+        for k in SECTIONS[part]:
+            setattr(self, k, getattr(blank, k))
+        self.auto.pop({"geo": "tilt", "tone": "level"}.get(part), None)
 
     def describe(self) -> str:
         names = {"rgb": "RGB", "r": "R", "g": "G", "b": "B"}
@@ -170,7 +184,6 @@ def detect_tilt(im: Image.Image, limit: float = 10.0) -> float:
 def apply_adjust(im: Image.Image, a: Adjust | None) -> Image.Image:
     if a is None:
         return im
-    a = a.effective()
     im = apply_geometry(im, a)
     if im.mode == "RGB":
         if not all(is_linear(a.curves[c]) for c in CHANNELS):

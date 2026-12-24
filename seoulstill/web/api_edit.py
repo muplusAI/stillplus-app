@@ -9,11 +9,10 @@ import copy
 import io
 
 from ..core.curves import PRESETS, apply_dropper, auto_levels
-from ..core.imaging import Adjust, apply_adjust, crop_ratio, detect_tilt, open_rgb, rotate
+from ..core.imaging import SECTIONS, Adjust, apply_adjust, crop_ratio, detect_tilt, open_rgb, rotate
 from ..i18n import tr
 
 PREVIEW_MAX = 1600
-PART_FIELDS = {"geo": ("rotate", "angle", "flip", "auto_crop"), "tone": ("curves",), "color": ("temperature", "saturation")}
 
 
 class EditApi:
@@ -86,16 +85,16 @@ class EditApi:
     def api_edit_apply(self, req):
         """한 사진의 보정 값을 여러 장에. parts 에 든 구역(geo · tone · color)만 바꾸고 나머지 값은 그대로 둔다."""
         src = Adjust.from_dict(req.get("adjust") or {})
-        parts = [x for x in req.get("parts") or [] if x in PART_FIELDS]
+        parts = [x for x in req.get("parts") or [] if x in SECTIONS]
         with self.lock:
             rows = [r for r in req.get("rows") or [] if 0 <= r < len(self.photos)]
             undo = self._snapshot(rows)
             for r in rows:
                 a = self.photos[r].adjust.copy() if self.photos[r].adjust else Adjust()
                 for part in parts:
-                    for k in PART_FIELDS[part]:
+                    a.reset(part)
+                    for k in SECTIONS[part]:
                         setattr(a, k, copy.deepcopy(getattr(src, k)))
-                    a.off = [x for x in a.off if x != part] + ([part] if part in src.off else [])
                 self.photos[r].adjust = None if a.is_identity() else a
             self.schedule_save()
             return {"rows": [self._edit_row(r) for r in rows], "undo": undo}
@@ -116,14 +115,15 @@ class EditApi:
                 try:
                     im = open_rgb(p.path)
                     im.thumbnail((PREVIEW_MAX, PREVIEW_MAX))
-                    curves, _t = auto_levels(im, mode)
+                    curves, text = auto_levels(im, mode)
                 except Exception as e:  # noqa: BLE001 - 못 여는 사진은 건너뛰고 알려 줌
                     errors.append(f"{p.name}: {e}")
                     continue
                 with self.lock:
                     undo.append([r, p.adjust.to_dict() if p.adjust else None])
                     a = p.adjust.copy() if p.adjust else Adjust()
-                    a.curves, a.off = curves, [x for x in a.off if x != "tone"]
+                    before = a.auto.get("level", {}).get("prev") or a.curves     # 이미 자동이면 그 전의 값
+                    a.curves, a.auto["level"] = curves, {"mode": mode, "prev": before, "text": text}
                     p.adjust = None if a.is_identity() else a
             if self.load_count != load:
                 return {"rows": [], "undo": [], "errors": []}
@@ -154,11 +154,13 @@ class EditApi:
     def api_edit_auto_level(self, req):
         im = self.edit_base(req["row"])
         curves, text = auto_levels(im, req.get("mode", "rgb"))
-        return {"curves": curves, "text": tr("적용: ") + text}
+        return {"curves": curves, "text": text}
 
     def api_edit_auto_tilt(self, req):
         im = rotate(self.edit_base(req["row"]), int(req.get("rotate") or 0))
         tilt = detect_tilt(im)
+        if req.get("flip"):                 # 기울기는 좌우 반전 뒤에 적용되므로 반대로
+            tilt = -tilt
         return {"angle": tilt, "msg": tr("자동 수평: {0:+.1f}°").format(tilt) if tilt else tr("자동 수평: 이미 반듯해요")}
 
     def api_edit_dropper(self, req):

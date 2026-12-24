@@ -295,12 +295,12 @@ span.chip.on { background: var(--accent-bg); color: var(--accent-text); }
 details.sec { border-top: 1px solid var(--border); padding: 2px 0 10px; }
 details.sec > summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text); font-size: calc(14px * var(--fz)); padding: 10px 0 8px; list-style: none; }
 details.sec > summary::-webkit-details-marker { display: none; }
-details.sec > summary > span:first-child::before { content: ""; display: inline-block; margin-right: 6px; vertical-align: -1px;
+details.sec > summary > span:first-child::before, .fine > summary > span::before { content: ""; display: inline-block; margin-right: 6px; vertical-align: -1px;
   width: calc(12px * var(--fz)); height: calc(12px * var(--fz)); background: var(--faint);
   -webkit-mask: url('data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M6 3.5 10.5 8 6 12.5"/%3E%3C/svg%3E') center / contain no-repeat; mask: url('data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M6 3.5 10.5 8 6 12.5"/%3E%3C/svg%3E') center / contain no-repeat; }
-details.sec[open] > summary > span:first-child::before { transform: rotate(90deg); }
+details.sec[open] > summary > span:first-child::before, .fine[open] > summary > span::before { transform: rotate(90deg); }
 details.sec .status { font-size: calc(12px * var(--fz)); color: var(--faint); font-weight: 400; }
-details.sec .status.on { color: var(--accent-text); }
+details.sec .status { color: var(--accent-text); }
 details.sec > :not(summary) { margin-top: 8px; }
 canvas.curve { width: 100%; aspect-ratio: 1; display: block; touch-action: none; border-radius: 4px; }
 canvas.curve:focus-visible { outline: 2px solid var(--accent-text); }
@@ -465,6 +465,7 @@ body.nopanel .insp { display: none; }
 .btn.ghost { background: none; border-color: transparent; color: var(--muted); }
 .btn.ghost:hover:not(:disabled) { background: var(--btn-h); color: var(--text); }
 .btn[aria-pressed="true"], .btn.chipon { border-color: transparent; }
+.btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-bg); }   /* 방금 켠 버튼이 회색으로 보이지 않게 */
 .in { border-radius: var(--radius); border-color: transparent; background: var(--field); }
 .in:hover:not(:disabled):not(:focus) { border-color: var(--border-strong); }
 .in::placeholder { color: var(--ghost); }
@@ -619,9 +620,11 @@ dialog.save { width: min(760px, 94vw); padding: 0; }
 /* 보정 구역 토글 (v6) — 끄면 값은 두고 적용만 뺀다 */
 details.sec > summary { gap: 10px; }
 details.sec > summary > .status { margin-left: auto; }
-details.sec > summary > .sectog { flex: 0 0 auto; }
-details.sec.off > summary > span:first-child { color: var(--faint); }
-details.sec.off > :not(summary) { opacity: .45; }
+.secreset { flex: 0 0 auto; margin: -6px -6px -6px 0; visibility: hidden; }
+details.sec.has > summary > .secreset { visibility: visible; }
+.anglein { width: 84px; text-align: right; }
+.fine > summary { list-style: none; cursor: pointer; padding: 6px 0; color: var(--muted); font-size: calc(13px * var(--fz)); }
+.fine > :not(summary) { margin-top: 8px; }
 
 /* 4 내보내기 — 왼쪽 결과 미리보기 · 오른쪽 패널에 설정 */
 .xmain { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
