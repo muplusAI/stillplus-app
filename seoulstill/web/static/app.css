@@ -732,9 +732,14 @@ dialog:focus { outline: none; }
 .pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 14px; font-size: calc(12px * var(--fz)); font-weight: 600; }
 .pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.bad { background: var(--bad-bg, var(--accent-bg)); color: var(--bad); }
 .f2list { display: flex; flex-direction: column; gap: 6px; padding-bottom: 64px; }
-.f2item { display: grid; grid-template-columns: 56px minmax(120px, 200px) 16px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 6px 14px 6px 6px; border: 1px solid transparent; border-radius: 10px; background: var(--panel); cursor: pointer; user-select: none; }
+.f2item { display: grid; grid-template-columns: 20px 56px minmax(120px, 200px) 16px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 6px 14px 6px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--panel); cursor: pointer; user-select: none; }
 .f2item:hover { background: var(--btn); }
 .f2item.sel { border-color: var(--accent); }
+.f2item .pick { position: relative; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--border-strong); color: #fff; }
+.f2item .pick .ic { display: none; width: 12px; height: 12px; }
+.f2item.sel .pick { background: var(--accent); border-color: var(--accent); } .f2item.sel .pick .ic { display: block; }
+.pick::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }   /* 누르는 자리는 보이는 것보다 넓게 */
+.pick:hover { box-shadow: 0 0 0 3px var(--accent-bg); }
 .f2item img { width: 56px; height: 38px; object-fit: cover; border-radius: 5px; background: var(--photo-bg); }
 .f2item .src { color: var(--faint); font-size: calc(12px * var(--fz)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .f2item > .ic { color: var(--faint); }
@@ -869,6 +874,10 @@ dialog.apply .chk { align-items: center; }
 /* 크게 보기 */
 dialog.view6 { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border-radius: 0; display: none; flex-direction: column; background: var(--canvas); }
 dialog.view6[open] { display: flex; }
+.main { position: relative; }
+dialog.view6.inline { position: absolute; inset: var(--gutter); width: auto; height: auto; z-index: 20; border-radius: var(--radius-panel); box-shadow: var(--shadow); overflow: hidden; }
+.view6.inline .vwinfo { display: none; }
+.main:has(> dialog.view6.inline[open]) > section { visibility: hidden; }   /* 뒤의 목록이 비쳐 보이지 않게 */
 .vwtop { display: flex; align-items: center; gap: 8px; height: 52px; flex: 0 0 auto; padding: 0 12px 0 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
 .vwtop b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vwbody { flex: 1 1 auto; display: flex; min-height: 0; }

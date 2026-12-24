@@ -190,6 +190,7 @@ const App = {
     clearTimeout(this._st); if (text && tone !== "keep") this._st = setTimeout(() => { if (s.textContent === text) { s.textContent = this.P.exiftool_text || ""; s.className = "statusbar"; } }, 9000);
   },
   async go(i) {
+    Viewer.close();
     if (typeof Home !== "undefined") Home.hide();   // 홈(최근 폴더)을 보고 있었으면 작업 화면으로
     const prev = this.pages[this.step];
     if (prev && prev.leave && i !== this.step) await prev.leave();
@@ -201,6 +202,7 @@ const App = {
   },
   // 폴더를 새로 열었거나 파일 이름 · 위치가 바뀌었을 때 — 모든 단계가 알게
   setState(st) {
+    Viewer.close();
     this.state = st;
     document.body.classList.toggle("nofolderyet", !st.folder);   // 폴더가 없으면 2~4단계는 [폴더 열기]만 보임
     $("docTitle").textContent = st.folder || "Still+"; $("docTitle").title = st.path || "";
@@ -241,7 +243,7 @@ const App = {
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o" && App.openFolder) { e.preventDefault(); App.openFolder(); }
       else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z") {
         // 글자를 넣는 칸에서는 보통의 글자 되돌리기, 창이 떠 있으면 아무것도 안 함
-        if (e.target.closest("textarea, select, input:not([type=range]):not([type=checkbox])") || document.querySelector("dialog[open]")) return;
+        if (e.target.closest("textarea, select, input:not([type=range]):not([type=checkbox])") || document.querySelector("dialog[open]:not(.inline)")) return;
         e.preventDefault();
         const page = this.pages[this.step];
         if (page && page.undo) page.undo(); else History.quick();
@@ -264,19 +266,19 @@ const Drop = {
   isFiles: (e) => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files"),
   veil(on) { $("dropVeil").hidden = !on; if (!on) this._depth = 0; },
   init() {
-    document.addEventListener("dragenter", (e) => { if (!this.isFiles(e)) return; e.preventDefault(); this._depth++; if (!document.querySelector("dialog[open]")) this.veil(true); });
+    document.addEventListener("dragenter", (e) => { if (!this.isFiles(e)) return; e.preventDefault(); this._depth++; if (!document.querySelector("dialog[open]:not(.inline)")) this.veil(true); });
     document.addEventListener("dragover", (e) => { if (this.isFiles(e)) e.preventDefault(); });
     document.addEventListener("dragleave", (e) => { if (this.isFiles(e) && --this._depth <= 0) this.veil(false); });
     document.addEventListener("drop", (e) => {
       if (!this.isFiles(e)) return;
       e.preventDefault(); this.veil(false);
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open]:not(.inline)")) return;
       clearTimeout(this._t);
       this._t = setTimeout(() => App.status(T("놓은 폴더의 위치를 알 수 없어요. [폴더 열기]로 열어 주세요."), "bad"), 1500);
     });
   },
   async got(path) {
-    if (document.querySelector("dialog[open]")) return;
+    if (document.querySelector("dialog[open]:not(.inline)")) return;
     clearTimeout(this._t);
     if (path) await App.openFolder(path);
   },

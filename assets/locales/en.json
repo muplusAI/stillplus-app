@@ -982,11 +982,9 @@
  "선택한 사진의 제목 · 등급 · 조리개 · 셔터 · 촬영 일시를 따로 고쳐요": "Edit title, rating, aperture, shutter and date of the selected photos",
  "사진 정보": "Photo info",
  "정보 입력": "Enter info",
- "사진을 두 번 클릭하면 크게 보여요. 한 번 더 클릭하면 실제 크기예요.": "Double-click a photo to view it large. Click it again for actual size.",
  "사진마다 다른 값(제목 · 등급 · 조리개 · 셔터 · 촬영 일시)은 사진을 골라 [값 고치기]를 눌러요.": "For values that differ per photo (title, rating, aperture, shutter, date), select the photo and press [Edit values].",
  "최근에 쓴 카메라 · 렌즈 · 필름은 목록 맨 위에 올라와요. 목록에 없으면 맨 아래 [추가 · 편집…]을 골라요.": "Recently used cameras, lenses and films move to the top of the lists. If yours is missing, choose [Add or edit…] at the bottom.",
  "두 번 클릭 ·": "Double-click ·",
- "사진 크게 보기 (← → 넘기기, 클릭 · Z 실제 크기, I 정보)": "View large (← → to browse, click or Z for actual size, I for info)",
  "실제 크기로 보기 (사진 클릭 · Z)": "Actual size (click the photo · Z)",
  "사진 정보 켜기 · 끄기 (I)": "Show or hide photo info (I)",
  "닫기 (Esc · Space)": "Close (Esc · Space)",
@@ -1034,5 +1032,10 @@
  "그대로 · {0}": "Keep · {0}",
  "다른 렌즈": "Other lenses",
  "{0} 마운트": "{0} mount",
- "사진 {0}장에 함께 들어가요": "Goes into {0} photos together"
+ "사진 {0}장에 함께 들어가요": "Goes into {0} photos together",
+ "사진을 두 번 클릭하면 사진 목록 자리에 크게 보여요. 한 번 더 클릭하면 실제 크기, Esc 로 닫아요.": "Double-click a photo to view it large in place of the photo list. Click again for actual size, press Esc to close.",
+ "고른 사진을 다시 클릭하거나 빈 곳을 클릭하면 선택이 풀려요. 사진 위 동그라미를 누르면 여러 장을 골라요.": "Click a selected photo again, or click an empty area, to clear the selection. Click the circle on a photo to select several.",
+ "다시 클릭 · 빈 곳 클릭 ·": "Click again · click empty area ·",
+ "동그라미 클릭 ·": "Click the circle ·",
+ "사진 크게 보기 (← → 넘기기, 클릭 · Z 실제 크기, Esc 닫기)": "View large (← → to browse, click or Z for actual size, Esc to close)"
 }

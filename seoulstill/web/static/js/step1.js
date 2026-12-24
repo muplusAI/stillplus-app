@@ -126,7 +126,8 @@ const Exif = (() => {
       const ph = el("div", "ph"); const img = el("img"); img.loading = "lazy"; img.alt = "";
       img.src = thumbUrl(i, 400, p.v + p.name);
       const badge = el("span", "badge", pad2(i + 1));
-      const box = el("span", "pick"); box.append(icon("check"));
+      const box = el("span", "pick"); box.append(icon("check")); box.title = T("여러 장 고르기");
+      box.onclick = (e) => { e.stopPropagation(); if (e.shiftKey) pick(i, e); else flip(i); }; box.ondblclick = (e) => e.stopPropagation();
       const ex = el("span", "exbadge", T("제외"));
       ph.append(img, badge, box, ex);
       const t1 = el("div", "t1"); const nm = el("span", "nm"); const st = el("span", "st"); t1.append(nm, st);
@@ -135,7 +136,7 @@ const Exif = (() => {
       c.append(ph, t1, t2, t3);
       const zb = el("span", "zoomb"); zb.title = T("크게 보기"); zb.append(icon("zoom")); zb.onclick = (e) => { e.stopPropagation(); Viewer.open(i); };
       ph.append(zb);
-      c.ondblclick = () => Viewer.open(i);
+      c.ondblclick = () => Viewer.open(i, S.before);
       c.onclick = (e) => pick(i, e);
       c._r = { nm, st, t2, t3, t3t, ex };
       g.append(c); cards.push(c);
@@ -168,7 +169,7 @@ const Exif = (() => {
   function buildTable() {
     const tb = $("tbody"); tb.innerHTML = ""; rows.length = 0;
     S.photos.forEach((p, i) => {
-      const tr = el("tr"); const file = el("td", "file"); file.onclick = (e) => pick(i, e); file.ondblclick = () => Viewer.open(i); tr.append(file);
+      const tr = el("tr"); const file = el("td", "file"); file.onclick = (e) => pick(i, e); file.ondblclick = () => Viewer.open(i, S.before); tr.append(file);
       tr._in = {};
       for (const [k, label] of COLS) {
         const td = el("td"); let inp;
@@ -229,14 +230,24 @@ const Exif = (() => {
   }
 
   // ------------------------------------------------------------ 선택
+  // 그냥 클릭 = 그 사진만 (고른 한 장을 다시 누르면 해제), 동그라미 · Ctrl = 더하기/빼기, Shift = 범위, 빈 곳 = 전체 해제
+  function flip(i) { S.anchor = i; setSel(S.sel.includes(i) ? S.sel.filter((x) => x !== i) : [...S.sel, i]); }
   function pick(i, e) {
+    const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey;
+    if (plain && e.detail > 1) return;                 // 두 번 클릭(크게 보기)의 두 번째 클릭
+    S.before = S.sel.slice();
+    if (plain && S.sel.length === 1 && S.sel[0] === i) {
+      S.anchor = i; clearTimeout(S.off);
+      S.off = setTimeout(() => setSel([]), e.detail ? 220 : 0);   // 두 번 클릭일 수 있으니 잠깐 기다렸다 푼다 (패널 깜빡임 방지)
+      return;
+    }
     let sel = S.sel.slice();
     if (e.shiftKey && S.anchor != null) {
       const [a, b] = [Math.min(S.anchor, i), Math.max(S.anchor, i)];
       const range = Array.from({ length: b - a + 1 }, (_, k) => a + k);
       sel = e.ctrlKey || e.metaKey ? [...new Set([...sel, ...range])] : range;
     } else if (e.ctrlKey || e.metaKey) {
-      sel = sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]; S.anchor = i;
+      return flip(i);
     } else { sel = [i]; S.anchor = i; }
     setSel(sel);
   }
@@ -246,6 +257,7 @@ const Exif = (() => {
     setSel(targets.length ? targets : S.photos.map((_, i) => i));
   }
   function setSel(sel) {
+    clearTimeout(S.off);
     S.sel = [...new Set(sel)].sort((a, b) => a - b);
     if (!S.sel.length) ValueDlg.close();
     afterSel();
@@ -430,6 +442,9 @@ const Exif = (() => {
     $("viewGrid").onclick = () => setView("grid"); $("viewTable").onclick = () => setView("table");
     $("selAll").onclick = selectAll;
     $("selNone").onclick = () => setSel([]);
+    $("work").closest(".main").addEventListener("click", (e) => {
+      if (S.sel.length && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.matches("#work, #grid, #tableBox, #work .panel, #work .pbody, .main")) setSel([]);
+    });
     $("exclBtn").onclick = async () => { const r = await api("exclude", { rows: S.sel }); if (r.rows) { mergeRows(r.rows); afterSel(); msg(r.on ? T("{0}장을 이번 작업에서 뺐어요", r.rows.length) : T("{0}장을 다시 넣었어요", r.rows.length), true); } };
     $("copyDown").onclick = async () => { const r = await api("copy_down"); if (r.rows) { mergeRows(r.rows); msg(T("첫 행 값을 아래로 복사했어요"), true); } };
     $("inBack").onclick = () => setSel([]);

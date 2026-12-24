@@ -4,7 +4,7 @@
 
 const Files = (() => {
   let TOKENS = [], tokens = ["date", "frame", "title"], destFor = null, destLoad = null;
-  let last = null, done = false, sel = [], anchor = null, seq = 0, timer = null, dragFrom = null;
+  let last = null, done = false, sel = [], anchor = null, before = [], seq = 0, timer = null, dragFrom = null;
   const PICK = "__pick";
   const msg = (t, ok) => { const m = $("msg1"); m.textContent = t || ""; m.style.color = ok ? "var(--ok)" : ""; };
   const name = (k) => (TOKENS.find(([t]) => t === k) || [k, k])[1];
@@ -98,13 +98,22 @@ const Files = (() => {
       const dst = r.state === "ex" ? el("span", "dst faint", T("바꾸지 않아요")) : r.state === "nodate" ? el("span", "dst faint", T("날짜가 없어 그대로 둬요")) : nameEl(r.parts, r.rel);
       const badge = { change: [T("변경"), ""], same: [T("그대로"), ""], ex: [T("제외"), "exb"], bad: [T("충돌"), "badb"], nodate: [T("그대로"), ""] }[r.state];
       it.append(img, el("span", "src", r.src), icon("arrow-right"), dst, el("span", "f2b " + badge[1], badge[0]));
-      it.onclick = (e) => (e.detail === 2 ? Viewer.open(r.row) : pick(r.row, e));
+      const box2 = el("span", "pick"); box2.append(icon("check")); box2.title = T("여러 장 고르기");
+      box2.onclick = (e) => { e.stopPropagation(); if (e.shiftKey) pick(r.row, e); else flip(r.row); };
+      it.prepend(box2);
+      it.onclick = (e) => {
+        if (e.shiftKey || e.ctrlKey || e.metaKey || e.detail < 2) return pick(r.row, e);
+        if (e.detail > 2) return;
+        sel = before.length > 1 && before.includes(r.row) ? before : [r.row]; rows(); bar(); Viewer.open(r.row);   // 두 번 클릭
+      };
       box.append(it);
     }
   }
+  function flip(i) { sel = sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]; anchor = i; rows(); bar(); }
   function pick(i, e) {
+    before = sel;
     if (e.shiftKey && anchor != null) { const [a, b] = [anchor, i].sort((x, y) => x - y); sel = []; for (let k = a; k <= b; k++) sel.push(k); }
-    else if (e.ctrlKey || e.metaKey) { sel = sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]; anchor = i; }
+    else if (e.ctrlKey || e.metaKey) return flip(i);
     else { sel = sel.length === 1 && sel[0] === i ? [] : [i]; anchor = i; }
     rows(); bar();
   }
@@ -180,6 +189,9 @@ const Files = (() => {
       $("orgBtn").onclick = run;
       $("f2All").onclick = () => { sel = (last?.rows || []).map((r) => r.row); rows(); bar(); };
       $("f2None").onclick = () => { sel = []; rows(); bar(); };
+      $("page1").querySelector(".main").addEventListener("click", (e) => {
+        if (sel.length && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.target.matches("#renameRows, .main, .main > section")) { sel = []; rows(); bar(); }
+      });
       $("f2View").onclick = () => Viewer.open(sel[0]);
       $("f2Excl").onclick = () => exclude(sel.filter((i) => last.rows[i].state !== "ex"), true);
       $("f2Incl").onclick = () => exclude(sel.filter((i) => last.rows[i].state === "ex"), false);

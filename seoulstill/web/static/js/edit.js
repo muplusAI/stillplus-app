@@ -47,11 +47,11 @@ const ValueDlg = (() => {
   }
   function open() {
     if (!(App.pages[0].sel || []).length) return;
-    mount(); anchor = App.pages[0].sel[0]; modal($("editDlg")); refresh(); PhotoInfo.render($("editSide"), App.pages[0].sel);
+    Viewer.close(true); mount(); anchor = App.pages[0].sel[0]; modal($("editDlg")); refresh(); PhotoInfo.render($("editSide"), App.pages[0].sel);
   }
   App.inits.push(() => {
     $("editBtn").onclick = open;
-    $("pv").onclick = () => Viewer.open(); $("pv").title = T("크게 보기");
+    $("pv").onclick = () => Viewer.open(null, null, true); $("pv").title = T("크게 보기");
     $("editPrev").onclick = () => step(-1); $("editNext").onclick = () => step(1);
     $("editDlg").addEventListener("keydown", onKey);
     $("editDlg").addEventListener("close", () => { $("editList")._seen = false; });
